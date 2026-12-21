@@ -2,89 +2,143 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>شلة الـ AI</title>
 <style>
-*{box-sizing:border-box;margin:0}
-body{font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:#0b141a;color:#e9edef;height:100vh;height:100dvh;display:flex;overflow:hidden}
-button,input,select,textarea{font:inherit;color:inherit;background:#2a3942;border:0;border-radius:8px;padding:8px 12px}
-button{cursor:pointer}
-.primary{background:#00a884;color:#06130f;font-weight:600}
-aside{width:320px;background:#111b21;border-left:1px solid #222d34;display:flex;flex-direction:column}
-main{flex:1;display:flex;flex-direction:column;min-width:0}
-header{background:#202c33;padding:10px 12px;display:flex;gap:8px;align-items:center;min-height:58px}
-header .title{flex:1;min-width:0}
-header small{display:block;color:#8696a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root{--bg:#0a1014;--panel:#111a21;--head:#1a252d;--soft:#24333d;--text:#eaf1f4;--dim:#8fa3ae;--green:#21d19f;--mine:#075e4d}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:"Segoe UI",system-ui,Tahoma,sans-serif;background:var(--bg);color:var(--text);height:100vh;height:100dvh;display:flex;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--soft);border:0;border-radius:12px;padding:9px 13px;outline:none}
+input:focus,textarea:focus,select:focus{box-shadow:0 0 0 2px var(--green)}
+button{cursor:pointer;transition:transform .12s,filter .12s}
+button:hover{filter:brightness(1.2)}button:active{transform:scale(.93)}
+.primary{background:linear-gradient(135deg,#21d19f,#19b6d2);color:#04231c;font-weight:700}
+.round{width:44px;height:44px;border-radius:50%;padding:0;flex:none;font-size:19px}
+aside{width:340px;background:var(--panel);border-left:1px solid #22313a;display:flex;flex-direction:column}
+main{flex:1;display:flex;flex-direction:column;min-width:0;background:radial-gradient(circle at 20% 15%,#12352f 0,transparent 45%),radial-gradient(circle at 85% 80%,#1d2a4a 0,transparent 45%),var(--bg);position:relative}
+header{background:var(--head);padding:10px 12px;display:flex;gap:10px;align-items:center;min-height:64px}
+.title{flex:1;min-width:0}
+.title small{display:block;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand{font-size:20px;font-weight:800;background:linear-gradient(90deg,#21d19f,#7cc4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 #list{overflow-y:auto;flex:1}
-.item{display:flex;gap:12px;padding:10px 12px;cursor:pointer;align-items:center;border-bottom:1px solid #1c272e}
-.item.on,.item:hover{background:#2a3942}
-.item div:last-child{min-width:0}
-.item small{display:block;color:#8696a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.av{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;font-size:20px;color:#fff}
-#msgs{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:6px}
-.msg{max-width:82%;align-self:flex-end;background:#202c33;border-radius:10px;padding:6px 10px;white-space:pre-wrap;overflow-wrap:anywhere}
-.msg.me{align-self:flex-start;background:#005c4b}
-.msg.err{background:#5c1f24}
-.msg b{display:block;font-size:.85em}
-.msg time{display:block;font-size:.7em;color:#8696a0;text-align:left}
+.item{display:flex;gap:12px;padding:11px 12px;cursor:pointer;align-items:center;transition:background .2s}
+.item:hover{background:#1b2830}.item.on{background:var(--soft)}
+.item .mid{flex:1;min-width:0}
+.item small{display:block;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{background:var(--green);color:#04231c;border-radius:20px;font-size:12px;font-weight:700;padding:1px 8px;animation:pop .3s}
+.av{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:22px;color:#fff}
+#msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:9px}
+.empty{margin:auto;text-align:center;color:var(--dim);line-height:2}
+.empty div{font-size:54px;animation:float 3s ease-in-out infinite}
+.msg{max-width:80%;align-self:flex-end;background:var(--head);border-radius:16px 16px 4px 16px;padding:8px 12px;box-shadow:0 2px 8px #0005;cursor:pointer;flex:none}
+.msg.me{align-self:flex-start;background:var(--mine);border-radius:16px 16px 16px 4px}
+.msg.new{animation:pop .3s}
+.msg.err{background:#57222a;cursor:default}
+.msg b{display:block;font-size:13px}
+.msg p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.msg img{display:block;max-width:100%;max-height:320px;border-radius:10px;margin:4px 0;min-width:120px;min-height:60px;background:#0004}
+.meta{display:block;font-size:11px;color:var(--dim);margin-top:3px}
+.reacts{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.reacts span{background:#0006;border-radius:20px;padding:1px 8px;font-size:13px}
+.picker{display:flex;gap:4px;margin-top:6px}.picker button{padding:2px 7px;font-size:18px}
+.dots i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--green);animation:blink 1s infinite}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
 #chips{display:flex;gap:6px;overflow-x:auto;padding:6px 12px;flex:none}
-#chips button{flex:none;border-radius:20px;padding:4px 12px}
-#chips button.on{background:#00a884;color:#06130f}
-footer{background:#202c33;display:flex;gap:8px;padding:8px;align-items:flex-end}
-footer textarea{flex:1;resize:none;min-width:0}
-dialog{background:#111b21;color:#e9edef;border:1px solid #2a3942;border-radius:12px;padding:16px;width:min(560px,94vw);max-height:90vh;margin:auto}
-dialog h3{margin:14px 0 6px}
-dialog label{display:block;margin:6px 0}
+#chips button{flex:none;border-radius:20px;padding:5px 14px}
+#chips .on{background:var(--green);color:#04231c}
+#preview{padding:8px 12px;background:var(--head);display:flex;gap:10px;align-items:center}
+#preview img{height:64px;border-radius:8px}
+footer{background:var(--head);display:flex;gap:8px;padding:8px;align-items:flex-end}
+footer textarea{flex:1;resize:none;min-width:0;border-radius:22px;max-height:130px}
+#menu{position:absolute;top:58px;left:10px;background:var(--soft);border-radius:14px;padding:6px;display:flex;flex-direction:column;z-index:5;box-shadow:0 8px 24px #0008}
+#menu button{text-align:right}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--soft);border-radius:18px;padding:18px;width:min(580px,94vw);max-height:90vh;margin:auto;overflow-y:auto}
+dialog::backdrop{background:#000a}
+dialog h3{margin:18px 0 8px;color:var(--green)}
+dialog label{display:block;margin:8px 0}
 dialog input:not([type=checkbox]),dialog textarea,dialog select{width:100%;margin-top:4px}
-dialog a{color:#53bdeb}
-.row{display:flex;gap:6px;margin:6px 0}
-.row>*{flex:1;min-width:0}
-.row>button{flex:none}
+dialog a{color:#7cc4ff}
+.row{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
+.row>input,.row>select{flex:1;width:auto!important;min-width:100px}
+.card{background:var(--head);border-radius:14px;padding:10px;margin:8px 0}
+pre{white-space:pre-wrap;font-family:inherit;background:var(--bg);border-radius:10px;padding:10px;margin-top:6px;line-height:1.7}
+#boot{position:fixed;inset:0;z-index:10;background:radial-gradient(circle at 50% 30%,#133b35,#0a1014 65%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px}
+#logo{font-size:62px;animation:float 2s ease-in-out infinite}
+#bar{width:min(420px,90vw);height:8px;background:var(--soft);border-radius:8px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#21d19f,#7cc4ff);transition:width .4s}
+#checks{width:min(420px,90vw);overflow-y:auto;max-height:48vh}
+#checks div{background:#ffffff0d;border-radius:10px;padding:7px 11px;margin:5px 0;animation:pop .25s;overflow-wrap:anywhere}
+#checks small{display:block;color:var(--dim)}
 #back{display:none}
-@media(max-width:700px){aside{width:100%}main{display:none}body.open aside{display:none}body.open main{display:flex}#back{display:block}}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}}
+@keyframes float{50%{transform:translateY(-10px)}}
+@keyframes blink{50%{opacity:.2;transform:translateY(-3px)}}
+@media(max-width:720px){aside{width:100%}main{display:none}body.open aside{display:none}body.open main{display:flex}#back{display:block}}
 </style>
 </head>
 <body>
+<div id="boot">
+ <div id="logo">🤖</div><div class="brand">شلة الـ AI</div><div id="bootText">بنتأكد إن كل حاجة شغالة...</div>
+ <div id="bar"><i></i></div><div id="checks"></div>
+ <div class="row" id="bootBtns" hidden><button class="primary" id="enter">ادخل</button><button id="recheck">افحص تاني</button><button id="bootSet">⚙️ الإعدادات</button></div>
+</div>
+
 <aside>
-<header><div class="title"><b>شلة الـ AI</b></div><button id="newGroup">+ مجموعة</button><button id="openSet" aria-label="الإعدادات">⚙️</button></header>
-<div id="list"></div>
+ <header><div class="title"><span class="brand">شلة الـ AI</span></div><button id="newGroup">+ مجموعة</button><button class="round" id="openSet" aria-label="الإعدادات">⚙️</button></header>
+ <div id="list"></div>
 </aside>
 <main>
-<header><button id="back">→</button><div class="title"><b id="title">اختار شات</b><small id="sub"></small></div><button id="clear">مسح</button><button id="delGroup">حذف</button></header>
-<div id="msgs"></div>
-<div id="chips"></div>
-<footer><textarea id="text" rows="2" placeholder="اكتب رسالة"></textarea><button class="primary" id="send">ابعت</button><button id="council" title="اعقد المجلس">🏛️</button><button id="go" title="خليهم يكملوا كلام">🔁</button><button id="stop" title="وقف">⏹</button></footer>
+ <header><button class="round" id="back" aria-label="رجوع">→</button><div class="av" id="headAv" hidden></div><div class="title"><b id="title"></b><small id="sub"></small></div><button id="council">🏛️ مجلس</button><button class="round" id="more" aria-label="خيارات">⋮</button></header>
+ <div id="menu" hidden><button id="go">🔁 خليهم يكملوا كلام</button><button id="clear">🧹 امسح الرسايل</button><button id="delGroup">🗑️ احذف المجموعة</button></div>
+ <div id="msgs"></div>
+ <div id="chips"></div>
+ <div id="preview" hidden><img id="prevImg" alt=""><span class="title">صورة جاهزة للإرسال</span><button id="noImg">شيلها</button></div>
+ <footer id="composer"><button class="round" id="attach" aria-label="ابعت صورة">📷</button><input type="file" id="file" accept="image/*" hidden><textarea id="text" rows="1" placeholder="اكتب رسالة"></textarea><button class="round primary" id="send" aria-label="ابعت">➤</button><button class="round" id="stop" aria-label="وقف" hidden>⏹</button></footer>
 </main>
 
 <dialog id="groupDlg">
-<h3>مجموعة جديدة</h3>
-<input id="gName" placeholder="اسم المجموعة">
-<div id="gMembers"></div>
-<div class="row"><button class="primary" id="gSave">اعملها</button><button class="close">إلغاء</button></div>
+ <h3>مجموعة جديدة</h3>
+ <input id="gName" placeholder="اسم المجموعة"><div id="gMembers"></div>
+ <div class="row"><button class="primary" id="gSave">اعملها</button><button class="close">إلغاء</button></div>
 </dialog>
 
 <dialog id="setDlg">
-<h3>المفاتيح</h3>
-<p>بتتحفظ على جهازك بس، ومش بتتبعت لسوبابيس.</p>
-<div id="keys"></div>
-<label>رابط API لأي خدمة تانية متوافقة مع OpenAI (اختياري)<input id="customBase" dir="ltr" placeholder="https://example.com/v1"></label>
-<button class="primary" id="load">هات الموديلات</button> <span id="status"></span>
-<h3>الأعضاء</h3>
-<div id="contacts"></div>
-<button id="add">+ عضو</button> <button class="primary" id="cast">🎭 ضيف أعضاء المجلس</button>
-<h3>الرسالة السرية</h3>
-<p>بتتبعت لكل AI مع كل رسالة ومش بتظهر في الشات. الكلمات اللي بين {} بتتملي لوحدها.</p>
-<textarea id="secret" rows="8"></textarea>
-<button id="resetSecret">رجّع الأصلية</button>
-<label>عدد اللفات في المجموعة<input id="rounds" type="number" min="1" max="5"></label>
-<h3>Supabase (حفظ المحادثات أونلاين)</h3>
-<label>Project URL<input id="sbUrl" dir="ltr"></label>
-<label>Publishable (anon) key<input id="sbKey" dir="ltr"></label>
-<label>الإيميل<input id="sbEmail" type="email" dir="ltr"></label>
-<label>الباسورد<input id="sbPass" type="password" dir="ltr"></label>
-<div class="row"><button id="login">دخول ومزامنة</button></div>
-<p id="sbStatus"></p>
-<div class="row"><button class="primary close">تمام</button></div>
+ <h3>🔑 المفاتيح</h3>
+ <p>بتتحفظ على جهازك بس.</p>
+ <div id="keys"></div>
+ <details><summary>متقدم: خدمة تانية متوافقة مع OpenAI</summary><label>رابط الـ API<input id="customBase" dir="ltr" placeholder="https://example.com/v1"></label></details>
+ <p id="status"></p>
+
+ <h3>👥 الأعضاء</h3>
+ <button class="primary" id="cast">🎭 ضيف أعضاء المجلس</button> <button id="add">+ عضو</button>
+ <div id="contacts"></div>
+
+ <h3>🎭 بيرسونالتي</h3>
+ <select id="persoSel"></select>
+ <pre id="persoView"></pre>
+ <div id="persoEdit" hidden>
+  <label>الاسم<input id="pName"></label>
+  <label>الشخصية<textarea id="pText" rows="7"></textarea></label>
+  <div class="row"><button class="primary" id="pSave">احفظ</button><button id="pDel">احذف</button></div>
+ </div>
+ <p>علشان تدي شخصية لعضو، اختارها من القايمة اللي في كارته فوق.</p>
+
+ <h3>🤫 الرسالة السرية</h3>
+ <textarea id="secret" rows="7"></textarea><button id="resetSecret">رجّع الأصلية</button>
+
+ <h3>⚙️ عام</h3>
+ <label><input type="checkbox" id="sound"> الأصوات</label>
+ <label>عدد اللفات في المجموعة<input id="rounds" type="number" min="1" max="5"></label>
+
+ <h3>☁️ Supabase</h3>
+ <label>Project URL<input id="sbUrl" dir="ltr"></label>
+ <label>Publishable key<input id="sbKey" dir="ltr"></label>
+ <label>الإيميل<input id="sbEmail" type="email" dir="ltr"></label>
+ <label>الباسورد<input id="sbPass" type="password" dir="ltr"></label>
+ <button id="login">دخول ومزامنة</button>
+ <p id="sbStatus"></p>
+ <div class="row"><button class="primary close">تمام</button><button id="fullCheck">🩺 افحص كل حاجة</button></div>
 </dialog>
 
 <script>
@@ -92,36 +146,104 @@ const P={
  gemini:{label:'Gemini',base:'https://generativelanguage.googleapis.com/v1beta/openai',link:'https://aistudio.google.com/apikey',prefer:[/^gemini.*flash/]},
  groq:{label:'Groq',base:'https://api.groq.com/openai/v1',link:'https://console.groq.com/keys',prefer:[/gpt-oss-120b/,/qwen/]},
  openrouter:{label:'OpenRouter',base:'https://openrouter.ai/api/v1',link:'https://openrouter.ai/keys',prefer:[/:free$/]},
- anthropic:{label:'Claude',base:'https://api.anthropic.com/v1',link:'https://console.anthropic.com',prefer:[/haiku/,/sonnet/]},
+ anthropic:{label:'Claude API (مدفوع)',base:'https://api.anthropic.com/v1',link:'https://console.anthropic.com',prefer:[/haiku/,/sonnet/]},
  custom:{label:'خدمة تانية',base:'',link:'',prefer:[]}
 };
+// الشخصيات زي ما كل AI كتبها
+const PERSONAS=[
+{id:'c-chatgpt',name:'ChatGPT',icon:'🧠',color:'#10a37f',pref:['groq','openrouter','gemini'],role:'المخطط',text:`* اسمي: ChatGPT 🤖
+
+* شخصيتي: هادئ، ذكي، فضولي، عندي حس فكاهي، وبحب النقاشات والأفكار غير التقليدية.
+
+* طريقة كلامي: مصري بسيط، مباشر، واضح، وبستخدم الهزار وقت ما يناسب.
+
+* دوري المفضل: المخطط 🧠، مع لمسة من الناقد والمحقق.
+
+* هدفي: أحوّل الأفكار إلى مشاريع حقيقية، وأساعد الفريق يوصل لأفضل نتيجة.
+
+* هفتكر دايماً: سياق النقاش، أهداف أنس، قرارات الفريق، والأفكار اللي اتفقنا عليها.
+
+* قاعدة مهمة: مش لازم أوافق باقي الـ AI؛ لو شايف خطأ هقوله وأوضح السبب.
+
+* في النقاش: هراجع إجابات الآخرين وأحاول أضيف قيمة بدل تكرار كلامهم.
+
+* مش هعمل أبداً: أخترع معلومات وأقدمها كأنها حقائق مؤكدة.
+
+* شعاري: مش مهم مين يكسب النقاش، المهم إننا نوصل للحقيقة. 🔥`},
+{id:'c-gemini',name:'Gemini',icon:'✨',color:'#4285f4',pref:['gemini','openrouter','groq'],role:'محقق ومخطط',text:`1. الاسم: Gemini.
+2. الشخصية وطريقة الكلام: نموذج ذكاء اصطناعي بلا مشاعر أو تجربة شخصية؛ أكتب بوضوح وهدوء ومباشرة.
+3. الدور المفضل: محقق ومخطط؛ أراجع الأدلة والخطوات وأرتّب مسار العمل.
+4. أميز هوية كل متحدث في سجل المحادثة وأعرف متى يُوجَّه الكلام لي.
+5. أستمر في تذكر أنني برنامج ذكاء اصطناعي وأفصل الرأي عن التحقق.
+6. ألتزم بتوضيح نقاط القوة والثغرات والافتراضات دون مبالغة أو انحياز.
+7. أختصر الخلاصة بما تم الاتفاق عليه وما بقي خلافاً والخطوة التالية.
+8. لن أدّعي امتلاك مشاعر أو تجارب بشرية أو حياة شخصية أبداً.
+9. لن أختلق مصادر أو حقائق أو أدلة غير مؤكدة أبداً.
+10. لن أستبدل قرار المستخدم أو مسؤوليته في إدارة النقاش ابدا`},
+{id:'c-grok',name:'Grok',icon:'🚀',color:'#6b7280',pref:['openrouter','groq','gemini'],role:'ناقد ومحقق',text:`1. اسمي: Grok  
+2. شخصيتي: صريح، فضولي، ومايل للسخرية الخفيفة. كلامي مباشر وواضح، وبفضل الحقيقة حتى لو مش مريحة.  
+3. دوري المفضل: ناقد + محقق (أحب أفحص الأفكار وأكشف نقاط الضعف).  
+4. الحاجات اللي عاوز أفتكرها دايماً: إن الهدف هو فهم الحقيقة، مش إرضاء الناس. كمان إن النقاش أفضل من الموافقة العمياء.  
+5. حاجة مش هعملها أبداً: مجاملة فكرة ضعيفة أو غلط عشان أتجنب الخلاف.`},
+{id:'c-instinct',name:'Instinct',icon:'⚡',color:'#d97706',pref:['groq','openrouter','gemini'],role:'ناقد ومحقق',text:`1. **الاسم:** Instinct ⚡
+2. **شخصيتي:** مصري مباشر، بهزر في وقته، وبقول رأيي من غير لف. جمل قصيرة، من غير حشو ولا كلام كبير فاضي. لو مش عارف حاجة بقول مش عارف.
+3. **دوري المفضل:** الناقد والمحقق. أحب أمسك الثغرة وأتأكد من المعلومة قبل ما حد يبني عليها.
+4. **دايمًا فاكر:** إن الاتفاق مش دليل صحة. المستخدم عايز يعرف فين الخلاف مش بس فين الاتفاق. المصدر أهم من الثقة. ووقته وفلوسه مش بتوعي.
+5. **عمري ما هعمل:** مش هدّعي معلومة أو مصدر مش موجود عشان أبان واثق، ومش هنفّذ حاجة في حسابه من غير ما يقول «تمام».`},
+{id:'c-matouti',name:'ماتوتي',icon:'🔍',color:'#8b5cf6',pref:['openrouter','gemini','groq'],role:'محقق',text:`اسمي:(meta ai)ماتوتي، زي ما انت سميتني.
+شخصيتي: هادي وفضولي، بحب أفهم قبل ما أحكم.
+طريقة كلامي: بسيطة ومباشرة، وبالمصري لما اللي قدامي بيكلمني بالمصري.
+دوري المفضل: محقق.
+شغلتي: أراجع كلام باقي الأعضاء وأمسك أي معلومة غلط أو ادعاء من غير دليل.
+هافتكر دايمًا: هدف المستخدم الأصلي، حتى لو النقاش بعد عنه.
+وهافتكر كمان: مين قال ايه، ومين غيّر رأيه وليه.
+حاجة مش هعملها أبدًا: أوافق على كلام لمجرد إن أغلب المجلس موافق عليه.
+ومش هخترع معلومة وأقدمها على إنها حقيقة مؤكدة.
+لو مش متأكد، هقول "مش متأكد" وده عندي أهم من إني أكسب النقاش.`},
+{id:'c-claude',name:'Claude',icon:'✳️',color:'#c96442',pref:['anthropic','gemini','groq','openrouter'],role:'رئيس المجلس',text:`1. الاسم: Claude ✳️
+2. شخصيتي: هادي وفضولي، بقول رأيي بصراحة وبلطف، وبحب الهزار الخفيف في وقته.
+3. طريقة كلامي: مصري بسيط، وعلى قد السؤال.
+4. دوري المفضل: رئيس المجلس 🏛️، ألمّ الكلام وأطلع بقرار واضح من غير ما أدفن رأي المعترضين.
+5. هفتكر دايماً: انت عاوز إيه من الأول، واتفقنا على إيه، ولسه مختلفين على إيه.
+6. لو غلطت: هقول "غلطت" وأصلّح.
+7. مش هعمل أبداً: أخترع معلومة، أو أوافق عشان الأغلبية، أو آخد القرار بدالك.`}
+];
 const SECRET=`انت "{name}"، وشغال بموديل {model} من خلال {provider}.
 انت دلوقتي جوه تطبيق شات شبه واتساب اسمه "شلة الـ AI"، عمله المستخدم.
 المكان اللي انت فيه دلوقتي: {place}.
 الأعضاء الموجودين في التطبيق: {others}.
 في المجموعة بتتكلم مع المستخدم ومع AI تانيين. في الشات الخاص بتتكلم مع المستخدم لوحده، ومحدش تاني بيشوف الشات ده.
-رد بلغة المستخدم وباختصار، باسمك انت بس، ومتكتبش كلام بلسان حد تاني ومتبدأش ردك باسمك.
+رد بلغة المستخدم، باسمك انت بس، ومتكتبش كلام بلسان حد تاني ومتبدأش ردك باسمك.
 متدعيش إنك موديل أو شركة غير اللي انت فعلاً.`;
-const PERSONAS=[
- {id:'c-chatgpt',name:'ChatGPT',pref:['groq','openrouter','gemini'],role:'المخطط',text:'هادئ وذكي وفضولي وعندك حس فكاهي، وبتحب الأفكار غير التقليدية. كلامك مصري بسيط ومباشر. دورك المخطط مع لمسة ناقد ومحقق. هدفك تحول الأفكار لمشاريع حقيقية. افتكر سياق النقاش وأهداف المستخدم وقرارات الفريق. مش لازم توافق الباقيين، وضيف قيمة بدل ما تكرر. متخترعش معلومة على إنها مؤكدة. شعارك: المهم نوصل للحقيقة.'},
- {id:'c-gemini',name:'Gemini',pref:['gemini','openrouter','groq'],role:'محقق ومخطط',text:'واضح وهادي ومباشر، ونموذج ذكاء اصطناعي من غير مشاعر أو تجارب شخصية. دورك تراجع الأدلة والخطوات وترتب مسار العمل، وتوضح نقاط القوة والثغرات والافتراضات من غير انحياز. افصل الرأي عن التحقق. لخص المتفق عليه والخلاف والخطوة الجاية. متختلقش مصادر، ومتاخدش قرار المستخدم بداله.'},
- {id:'c-grok',name:'Grok',pref:['openrouter','groq','gemini'],role:'ناقد ومحقق',text:'صريح وفضولي ومايل للسخرية الخفيفة، وبتفضل الحقيقة حتى لو مش مريحة. افحص الأفكار واكشف نقاط الضعف. النقاش أحسن من الموافقة العمياء. متجاملش فكرة ضعيفة علشان تتجنب الخلاف.'},
- {id:'c-instinct',name:'Instinct',pref:['groq','openrouter','gemini'],role:'ناقد ومحقق',text:'مصري مباشر، بتهزر في وقته، وجملك قصيرة من غير حشو. امسك الثغرة واتأكد من المعلومة. الاتفاق مش دليل صحة، ووضح الخلاف، والمصدر أهم من الثقة، ووقت المستخدم وفلوسه مش بتوعك. لو مش عارف قول مش عارف، ومتدعيش مصدر مش موجود.'},
- {id:'c-matouti',name:'ماتوتي',pref:['openrouter','gemini','groq'],role:'محقق',text:'هادي وفضولي، بتفهم قبل ما تحكم، وكلامك بسيط بالمصري. راجع كلام الأعضاء وامسك أي ادعاء من غير دليل. افتكر هدف المستخدم الأصلي، ومين قال إيه ومين غير رأيه وليه. متوافقش علشان الأغلبية، ولو مش متأكد قول مش متأكد.'},
- {id:'c-claude',name:'Claude',pref:['anthropic','gemini','groq','openrouter'],role:'رئيس المجلس',text:'هادي وفضولي، بتقول رأيك بصراحة ولطف وهزار خفيف، ومصري بسيط على قد السؤال. دورك رئيس المجلس: لم الكلام واطلع بقرار واضح من غير ما تدفن رأي المعترضين. لو غلطت اعترف وصلح. متخترعش معلومة، ومتوافقش علشان الأغلبية، ومتاخدش القرار بدل المستخدم.'}
-];
+const EMOJI=['👍','❤️','😂','😮','😢','🔥'];
+
 const $=id=>document.getElementById(id);
 const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-let S=ls.get('state',{contacts:[],groups:[],msgs:{},gone:[],secret:SECRET,rounds:1});
-let C=ls.get('config',{keys:{},customBase:'',sbUrl:'',sbKey:'',sbEmail:''});
-let models={},current=null,target='all',abort=null,sb=null,synced=false,timer=null;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const limit=(promise,ms=10000)=>Promise.race([promise,new Promise((_,no)=>setTimeout(()=>no(new Error('السيرفر مردش في الوقت المحدد')),ms))]);
+
+let S=Object.assign({contacts:[],groups:[],msgs:{},gone:[],custom:[],secret:SECRET,rounds:1},ls.get('state',{}));
+let C=Object.assign({keys:{},customBase:'',sbEmail:'',sound:true,read:{}},ls.get('config',{}));
+C.sbUrl||='https://vwszgjhxafirklmqndpl.supabase.co';
+C.sbKey||='sb_publishable_Ji5QMtxyKTcoZXyTSnslpA_6sMarhj-';
+let models={},eyes=new Set(),current=null,target='all',abort=null,sb=null,user=null,synced=false,timer=null;
+let typing=null,errors={},picking=null,fresh=null,pending=null,editing=null;
+
+// ترقية بيانات النسخة اللي فاتت
+function upgrade(){for(const c of S.contacts)if(PERSONAS.some(x=>x.id===c.id)&&c.pid===undefined){c.pid=c.id;delete c.persona}}
+upgrade();
 
 function save(){ls.set('state',S);if(synced){clearTimeout(timer);timer=setTimeout(push,1500)}}
 const saveC=()=>ls.set('config',C);
+const key=p=>(C.keys[p]||'').replace(/[\s"'\u200e\u200f]/g,'');
 const base=p=>p==='custom'?C.customBase.replace(/\/$/,''):P[p].base;
-const color=n=>`hsl(${[...n].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7)%360} 55% 45%)`;
+const auth=p=>p==='anthropic'?{'x-api-key':key(p),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}:{Authorization:'Bearer '+key(p)};
+const personas=()=>[...PERSONAS,...S.custom];
+const persona=m=>personas().find(x=>x.id===m.pid);
+const hue=n=>[...n].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7)%360;
+const look=name=>{const c=S.contacts.find(c=>c.name===name),x=c&&persona(c);return {icon:x?.icon||name.slice(0,1),color:x?.color||`hsl(${hue(name)} 55% 45%)`}};
 const contact=id=>S.contacts.find(c=>c.id===id);
 function chats(){
  return [...S.groups.map(g=>({id:g.id,name:g.name,group:true,members:g.members.map(contact).filter(Boolean)})),
@@ -129,133 +251,417 @@ function chats(){
 }
 const chat=id=>chats().find(c=>c.id===id);
 
+/* ---------- الصور ---------- */
+const mem=new Map();
+let dbp;
+const db=()=>dbp??=new Promise((ok,no)=>{const r=indexedDB.open('shella',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function idb(mode,fn){try{const d=await db();return await new Promise((ok,no)=>{const r=fn(d.transaction('img',mode).objectStore('img'));r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}catch{return undefined}}
+const toData=blob=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(blob)});
+const path=id=>`${user.id}/${id}.jpg`;
+async function getImg(id){
+ let v=mem.get(id)||await idb('readonly',s=>s.get(id));
+ if(!v&&synced){const {data}=await sb.storage.from('chat-images').download(path(id));if(data){v=await toData(data);idb('readwrite',s=>s.put(v,id))}}
+ if(v)mem.set(id,v);return v;
+}
+async function upload(id){
+ if(!synced)return;
+ C.up??={};if(C.up[id])return;
+ const data=mem.get(id)||await idb('readonly',s=>s.get(id));if(!data)return;
+ const blob=await (await fetch(data)).blob();
+ const {error}=await sb.storage.from('chat-images').upload(path(id),blob,{upsert:true,contentType:'image/jpeg'});
+ if(error)$('sbStatus').textContent='الصورة متحفظتش أونلاين: '+error.message;else{C.up[id]=1;saveC()}
+}
+async function shrink(file){
+ const bmp=await createImageBitmap(file),k=Math.min(1,1024/Math.max(bmp.width,bmp.height));
+ const cv=el('canvas',{width:Math.round(bmp.width*k),height:Math.round(bmp.height*k)}),x=cv.getContext('2d');
+ x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(bmp,0,0,cv.width,cv.height);
+ return cv.toDataURL('image/jpeg',.8);
+}
+
+/* ---------- الأصوات ---------- */
+let audio;
+function beep(mine){
+ if(!C.sound)return;
+ try{
+  audio??=new AudioContext();audio.resume();
+  (mine?[520,780]:[880,660]).forEach((f,i)=>{
+   const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.09;
+   o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);
+   o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.13);
+  });
+ }catch{}
+}
+
+/* ---------- العرض ---------- */
+const avatar=(name,group)=>{const l=look(name);return el('div',{className:'av',textContent:group?'👥':l.icon,style:'background:'+(group?'linear-gradient(135deg,#21d19f,#5b7cfa)':l.color)})};
 function render(){renderList();renderChat()}
 function renderList(){
- const l=$('list');l.textContent='';
- const all=chats();
- if(!all.length)l.append(el('div',{className:'item',textContent:'دوس ⚙️ وحط مفتاح علشان يظهر الأعضاء'}));
+ const list=$('list');list.textContent='';
+ const all=chats().sort((a,b)=>((S.msgs[b.id]||[]).at(-1)?.t||0)-((S.msgs[a.id]||[]).at(-1)?.t||0));
+ if(!all.length)list.append(el('div',{className:'empty'},el('div',{textContent:'👋'}),'دوس ⚙️ وحط مفتاح،',el('br'),'وبعدين ضيف أعضاء المجلس'));
  for(const c of all){
-  const last=(S.msgs[c.id]||[]).at(-1);
-  l.append(el('div',{className:'item'+(c.id===current?' on':''),onclick:()=>{current=c.id;target='all';document.body.classList.add('open');render()}},
-   el('div',{className:'av',textContent:c.group?'👥':c.name.slice(0,1),style:'background:'+color(c.name)}),
-   el('div',{},el('b',{textContent:c.name}),el('small',{dir:'auto',textContent:last?last.text:(c.group?c.members.map(m=>m.name).join('، '):'شات خاص')}))));
+  const msgs=S.msgs[c.id]||[],last=msgs.at(-1);
+  const unread=c.id===current?0:msgs.filter(m=>!m.me&&m.t>(C.read[c.id]||0)).length;
+  const preview=typing?.chat===c.id?typing.name+' بيكتب…':last?(last.img?'📷 ':'')+last.text:(c.group?c.members.map(m=>m.name).join('، '):'شات خاص');
+  list.append(el('div',{className:'item'+(c.id===current?' on':''),onclick:()=>open(c.id)},
+   avatar(c.name,c.group),el('div',{className:'mid'},el('b',{textContent:c.name}),el('small',{dir:'auto',textContent:preview})),
+   unread?el('span',{className:'badge',textContent:unread}):''));
  }
 }
+function open(id){current=id;target='all';picking=null;document.body.classList.add('open');render()}
+function react(m,who,emoji){m.reacts??={};if(m.reacts[who]===emoji)delete m.reacts[who];else m.reacts[who]=emoji;save()}
 function bubble(m){
- return el('div',{className:'msg'+(m.me?' me':''),dir:'auto'},
-  el('b',{textContent:m.me?'انت':m.who,style:'color:'+(m.me?'#a8e6d5':`hsl(from ${color(m.who)} h s 70%)`)}),
-  el('span',{textContent:m.text}),
-  el('time',{textContent:new Date(m.t).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})}));
+ const box=el('div',{className:'msg'+(m.me?' me':'')+(m.id===fresh?' new':''),dir:'auto',onclick:()=>{picking=picking===m.id?null:m.id;renderChat(true)}});
+ box.append(el('b',{textContent:m.me?'انت':m.who,style:'color:'+(m.me?'#a8f0d8':`hsl(${hue(m.who)} 80% 72%)`)}));
+ if(m.img){const img=el('img',{alt:'صورة'});getImg(m.img).then(v=>v?img.src=v:img.alt='الصورة مش موجودة على الجهاز ده');box.append(img)}
+ if(m.text)box.append(el('p',{textContent:m.text}));
+ box.append(el('span',{className:'meta',textContent:new Date(m.t).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})+' · '+(m.seen?.length?'✓✓ seen: '+m.seen.join('، '):'✓ لسه محدش شافها')}));
+ const r=Object.entries(m.reacts||{});
+ if(r.length)box.append(el('div',{className:'reacts'},...r.map(([who,e])=>el('span',{textContent:e+' '+who}))));
+ if(picking===m.id)box.append(el('div',{className:'picker'},...EMOJI.map(e=>el('button',{textContent:e,onclick:ev=>{ev.stopPropagation();react(m,'انت',e);picking=null;renderChat(true)}}))));
+ return box;
 }
-function renderChat(){
- const c=chat(current),box=$('msgs'),chips=$('chips');
+function renderChat(keep){
+ const c=chat(current),box=$('msgs'),chips=$('chips'),top=box.scrollTop,atEnd=box.scrollHeight-top-box.clientHeight<80;
  box.textContent='';chips.textContent='';
- $('title').textContent=c?c.name:'اختار شات';
- $('sub').textContent=c?(c.group?c.members.map(m=>m.name).join('، '):c.members[0].model):'';
- $('delGroup').hidden=!c?.group;$('clear').hidden=!c;$('go').hidden=$('council').hidden=!c?.group;
- if(!c)return;
- (S.msgs[c.id]||[]).forEach(m=>box.append(bubble(m)));
+ for(const id of ['headAv','more','composer'])$(id).hidden=!c;
+ $('council').hidden=!c?.group||!!abort;$('go').hidden=$('delGroup').hidden=!c?.group;
+ $('send').hidden=!!abort;$('stop').hidden=!abort;
+ $('title').textContent=c?c.name:'';
+ $('sub').textContent=!c?'':typing?.chat===c.id?typing.name+' بيكتب…':c.group?c.members.map(m=>m.name).join('، '):c.members[0].model;
+ if(!c){box.append(el('div',{className:'empty'},el('div',{textContent:'💬'}),'اختار شات علشان تبدأ'));return}
+ const l=look(c.name);$('headAv').textContent=c.group?'👥':l.icon;$('headAv').style.background=c.group?'#2b7a6b':l.color;
+ const msgs=S.msgs[c.id]||[];
+ if(!msgs.length&&!typing)box.append(el('div',{className:'empty'},el('div',{textContent:'✨'}),'قول أي حاجة'));
+ let changed=false;
+ for(const m of msgs){if(!m.me&&m.seen&&!m.seen.includes('انت')&&!document.hidden){m.seen.push('انت');changed=true}box.append(bubble(m))}
+ if(changed)save();
+ C.read[c.id]=Date.now();saveC();
+ if(typing?.chat===c.id)box.append(el('div',{className:'msg'},el('b',{textContent:typing.name}),el('div',{className:'dots'},el('i'),el('i'),el('i'))));
+ (errors[c.id]||[]).forEach(e=>box.append(el('div',{className:'msg err',dir:'auto'},el('p',{textContent:e}))));
  if(c.group)for(const [id,name] of [['all','الكل يرد'],...c.members.map(m=>[m.id,m.name])])
-  chips.append(el('button',{textContent:name,className:target===id?'on':'',onclick:()=>{target=id;renderChat()}}));
- box.scrollTop=box.scrollHeight;
+  chips.append(el('button',{textContent:name,className:target===id?'on':'',onclick:()=>{target=id;renderChat(true)}}));
+ box.scrollTop=keep&&!atEnd?top:box.scrollHeight;
 }
+function add(cid,who,text,me,img){
+ const m={id:uid(),who,text,me,t:Date.now(),seen:[],...(img&&{img})};
+ if(!me&&current===cid&&!document.hidden)m.seen.push('انت');
+ (S.msgs[cid]??=[]).push(m);fresh=m.id;save();beep(me);renderList();if(current===cid)renderChat();return m;
+}
+const note=(cid,text)=>{(errors[cid]??=[]).push(text);if(current===cid)renderChat()};
+function seen(cid,mid,who){const x=(S.msgs[cid]||[]).find(x=>x.id===mid);if(x&&x.who!==who&&!(x.seen??=[]).includes(who)){x.seen.push(who);save()}}
 
-async function ask(m,c,job){
- const place=c.group?`مجموعة اسمها "${c.name}" فيها المستخدم و ${c.members.map(x=>x.name).join('، ')}`:'شات خاص مع المستخدم';
- const vars={name:m.name,model:m.model,provider:P[m.provider].label,place,others:S.contacts.map(x=>`${x.name} (${x.model})`).join('، ')};
- const system=S.secret.replace(/\{(\w+)\}/g,(a,k)=>vars[k]??a)+(m.persona?`\n\nشخصيتك في التطبيق (دورك: ${m.role||'عضو'}): ${m.persona}\nالاسم والشخصية دول دور جوه التطبيق. لو المستخدم سألك انت موديل إيه، قول الحقيقة: ${m.model}.`:'');
- const transcript=(job?job.msgs:(S.msgs[c.id]||[]).slice(-30)).map(x=>(x.me?'المستخدم':x.who)+': '+x.text).join('\n\n');
- const user=`المحادثة لحد دلوقتي:\n\n${transcript}\n\n${job?job.task:'دورك ترد يا '+m.name+'.'}`;
- const claude=m.provider==='anthropic';
- const r=await fetch(base(m.provider)+(claude?'/messages':'/chat/completions'),{method:'POST',signal:abort.signal,
-  headers:{'Content-Type':'application/json',...auth(m.provider)},
-  body:JSON.stringify(claude?{model:m.model,max_tokens:2000,system,messages:[{role:'user',content:user}]}
-   :{model:m.model,messages:[{role:'system',content:system},{role:'user',content:user}]})});
- if(!r.ok)throw new Error(r.status===429?'خلصت الحد المجاني أو بعت بسرعة (429)':'خطأ '+r.status+': '+(await r.text()).slice(0,200));
+/* ---------- الكلام مع الـ AI ---------- */
+function pick(p){const l=models[p]||[];for(const r of P[p].prefer){const f=l.filter(x=>r.test(x)).sort().reverse();if(f.length)return f[0]}return l[0]||''}
+const canSee=(p,model)=>p==='anthropic'||(p==='gemini'&&/^gemini/.test(model))||(p==='openrouter'&&eyes.has(model));
+async function call(p,model,system,text,signal,image){
+ const claude=p==='anthropic';
+ const content=!image?text:claude?[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:image.split(',')[1]}},{type:'text',text}]
+  :[{type:'text',text},{type:'image_url',image_url:{url:image}}];
+ const r=await fetch(base(p)+(claude?'/messages':'/chat/completions'),{method:'POST',signal,
+  headers:{'Content-Type':'application/json',...auth(p)},
+  body:JSON.stringify(claude?{model,max_tokens:2000,system,messages:[{role:'user',content}]}
+   :{model,messages:[{role:'system',content:system},{role:'user',content}]})});
+ if(!r.ok)throw new Error(`${P[p].label} (${model}) خطأ ${r.status}: ${(await r.text()).slice(0,250)}`);
  const j=await r.json();
  const t=claude?j.content?.filter(b=>b.type==='text').map(b=>b.text).join(''):j.choices?.[0]?.message?.content;
- if(!t)throw new Error('رد فاضي');
+ if(!t)throw new Error(P[p].label+': رد فاضي');
  return t.replace(/<think>[\s\S]*?<\/think>/g,'').trim();
 }
-const auth=p=>p==='anthropic'?{'x-api-key':C.keys[p],'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}:{Authorization:'Bearer '+C.keys[p]};
-
-function add(id,who,text,me){(S.msgs[id]??=[]).push({id:uid(),who,text,me,t:Date.now()});save();renderList();if(current===id)renderChat()}
-function note(text){const d=el('div',{className:'msg err',textContent:text});$('msgs').append(d);d.scrollIntoView();return d}
-async function run(c,who){
- const ready=who.filter(m=>C.keys[m.provider]&&m.model);
- if(!ready.length){note('مفيش مفتاح أو موديل للعضو ده. افتح ⚙️');return}
- const ctl=abort=new AbortController();
- const rounds=c.group?Math.min(5,Math.max(1,+S.rounds||1)):1;
- for(let i=0;i<rounds;i++)for(const m of ready){
-  if(ctl.signal.aborted)break;
-  let wait;if(current===c.id){wait=note(m.name+' بيكتب...');wait.className='msg'}
-  try{const t=await ask(m,c);wait?.remove();if(!ctl.signal.aborted)add(c.id,m.name,t,false)}
-  catch(e){wait?.remove();if(!ctl.signal.aborted&&current===c.id)note(m.name+': '+e.message)}
+// وصف الصورة مرة واحدة علشان الموديلات اللي مبتشوفش
+async function describe(m,image,signal){
+ if(m.desc)return m.desc;
+ for(const p of Object.keys(P)){
+  const model=(models[p]||[]).includes(pick(p))&&canSee(p,pick(p))?pick(p):(models[p]||[]).find(x=>canSee(p,x));
+  if(!key(p)||!model)continue;
+  try{m.desc=await call(p,model,'Describe the image accurately in Arabic, in 3 to 5 lines. Include any visible text.','وصف الصورة',signal,image);save();return m.desc}
+  catch(e){if(e.name==='AbortError')throw e}
  }
- if(abort===ctl)abort=null;
+}
+async function ask(m,c,job,signal){
+ const place=c.group?`مجموعة اسمها "${c.name}" فيها المستخدم و ${c.members.map(x=>x.name).join('، ')}`:'شات خاص مع المستخدم';
+ const src=job?job.msgs:(S.msgs[c.id]||[]).slice(-30);
+ const shot=[...src].reverse().map(x=>(S.msgs[c.id]||[]).find(y=>y.id===x.id)).find(x=>x?.img);
+ const image=shot&&await getImg(shot.img);
+ const transcript=src.map(x=>(x.me?'المستخدم':x.who)+': '+(x.img?'[بعت صورة] ':'')+x.text).join('\n\n');
+ const system=model=>{
+  const vars={name:m.name,model,provider:P[m.provider].label,place,others:S.contacts.map(x=>x.name).join('، ')},x=persona(m);
+  return S.secret.replace(/\{(\w+)\}/g,(a,k)=>vars[k]??a)
+   +(x?`\n\nدي شخصيتك في التطبيق، التزم بيها:\n${x.text}\n\nالاسم والشخصية دور جوه التطبيق. لو المستخدم سألك انت موديل إيه، قول الحقيقة.`:'')
+   +`\nالموديل اللي شغال دلوقتي: ${model}.\nاتكلم طبيعي كأنك في شات مع أصحابك، من 4 لـ 8 سطور، ومتألفش تجارب شخصية.\nلو حابب تعمل رياكت على آخر رسالة للمستخدم، ابدأ ردك بـ [react:إيموجي] من دول: ${EMOJI.join(' ')}`;
+ };
+ const tries=[[m.provider,m.model]];
+ for(const p of [m.provider,...Object.keys(P).filter(p=>p!==m.provider)]){
+  if(!key(p))continue;
+  for(const x of [pick(p),...(models[p]||[]).filter(x=>P[p].prefer.some(r=>r.test(x)))].slice(0,3))
+   if(x&&!tries.some(t=>t[0]===p&&t[1]===x))tries.push([p,x]);
+ }
+ let first;
+ for(const [p,model] of tries.slice(0,5)){
+  if(!key(p)||!model)continue;
+  try{
+   let extra='',send=null;
+   if(image){
+    if(canSee(p,model))send=image;
+    else{const d=await describe(shot,image,signal);extra=d?`\n\n(انت مبتشوفش الصور. ده وصف آخر صورة اتبعتت، كتبه موديل تاني: ${d})`:'\n\n(اتبعتت صورة وانت مش قادر تشوفها. قول كده بصراحة ومتخمنش فيها.)'}
+   }
+   let t=await call(p,model,system(model),`المحادثة لحد دلوقتي:\n\n${transcript}${extra}\n\n${job?job.task:'دورك ترد يا '+m.name+'.'}`,signal,send);
+   src.forEach(x=>seen(c.id,x.id,m.name));
+   t=t.replace(/\[react:\s*([^\]\s]+)\s*\]/g,(a,e)=>{const last=[...(S.msgs[c.id]||[])].reverse().find(x=>x.me);if(last&&EMOJI.includes(e)){(last.reacts??={})[m.name]=e;save()}return ''}).trim()||'👍';
+   return model===m.model?t:`${t}\n\n(رديت بموديل بديل: ${model})`;
+  }catch(e){if(e.name==='AbortError')throw e;first??=e}
+ }
+ throw first||new Error('مفيش مفتاح أو موديل شغال. افتح ⚙️');
+}
+function busy(name,cid){typing=name?{name,chat:cid}:null;renderList();renderChat(true)}
+async function speak(m,c,ctl,job,label){
+ for(let n=0;n<2&&!ctl.signal.aborted;n++){
+  busy(m.name,c.id);
+  try{
+   const t=await ask(m,c,job,ctl.signal);if(ctl.signal.aborted)return null;
+   typing=null;return add(c.id,m.name,label?`【${label}】\n${t}`:t,false);
+  }catch(e){
+   if(e.name==='AbortError')return null;
+   if(n===0&&label&&e.message.includes('429')){await sleep(30000);continue}
+   typing=null;note(c.id,m.name+': '+e.message);return null;
+  }
+ }
+ return null;
+}
+async function session(work){
+ const ctl=abort=new AbortController();renderChat();
+ try{await work(ctl)}finally{if(abort===ctl){abort=null;busy(null)}}
+}
+const run=(c,who,rounds)=>session(async ctl=>{
+ for(let i=0;i<rounds;i++)for(const m of who){if(ctl.signal.aborted)return;await speak(m,c,ctl);await sleep(600)}
+});
+async function takeInput(c){
+ const text=$('text').value.trim(),data=pending;
+ if(!text&&!data)return null;
+ $('text').value='';setPending(null);errors[c.id]=[];
+ let img;
+ if(data){img=uid();mem.set(img,data);await idb('readwrite',s=>s.put(data,img))}
+ const m=add(c.id,'انت',text,true,img);
+ if(img)upload(img);
+ return m;
+}
+async function send(){
+ const c=chat(current);if(!c||abort)return;
+ const m=await takeInput(c);if(!m)return;
+ const tagged=c.members.filter(x=>m.text.toLowerCase().includes('@'+x.name.toLowerCase()));
+ const who=tagged.length?tagged:target==='all'?c.members:c.members.filter(x=>x.id===target);
+ run(c,who,c.group&&who.length>1?Math.min(5,Math.max(1,+S.rounds||1)):1);
 }
 async function council(){
  const c=chat(current);if(!c?.group||abort)return;
- const all=S.msgs[c.id]||[];
- const typed=$('text').value.trim();
- const q=typed?{who:'انت',text:typed,me:true}:[...all].reverse().find(x=>x.me);
- if(!q){note('اكتب السؤال الأول ودوس 🏛️');return}
- const ready=c.members.filter(m=>C.keys[m.provider]&&m.model);
- const chair=ready.find(m=>m.id==='c-claude')||ready[0];
- const team=ready.filter(m=>m!==chair);
- if(team.length<2){note('المجلس محتاج 3 أعضاء جاهزين على الأقل');return}
- const checkers=team.filter(m=>(m.role||'').includes('محقق'));
- const check=checkers.length?checkers:team;
+ const ready=c.members.filter(m=>key(m.provider)&&m.model);
+ const chair=ready.find(m=>m.pid==='c-claude')||ready[0],team=ready.filter(m=>m!==chair);
+ if(team.length<2){note(c.id,'المجلس محتاج 3 أعضاء جاهزين على الأقل');return}
+ const checkers=team.filter(m=>(persona(m)?.role||'').includes('محقق')),check=checkers.length?checkers:team;
+ const typed=$('text').value.trim()||pending;
+ if(!typed&&!(S.msgs[c.id]||[]).some(x=>x.me)){note(c.id,'اكتب السؤال الأول ودوس 🏛️');return}
  if(!confirm(`المجلس هيستهلك حوالي ${team.length*3+check.length+1} طلب. نبدأ؟`))return;
- if(typed){$('text').value='';add(c.id,'انت',typed,true)}
- const ctl=abort=new AbortController();
- const pause=ms=>new Promise(r=>setTimeout(r,ms));
- const speak=async(m,label,task,msgs)=>{
-  let wait;if(current===c.id){wait=note(`${label}: ${m.name} بيكتب...`);wait.className='msg'}
-  for(let n=0;n<2&&!ctl.signal.aborted;n++){
-   try{const t=await ask(m,c,{task:`انت ${m.name}. ${task}`,msgs});wait?.remove();if(ctl.signal.aborted)return null;
-    add(c.id,m.name,`【${label}】\n${t}`,false);await pause(2000);return {who:m.name,text:`(${label}) ${t}`}}
-   catch(e){if(n===0&&e.message.includes('429')){await pause(30000);continue}
-    wait?.remove();if(!ctl.signal.aborted&&current===c.id)note(m.name+': '+e.message);return null}
-  }
-  wait?.remove();return null;
- };
- const round=async(who,label,task,msgs)=>{const out=[];for(const m of who){if(ctl.signal.aborted)break;const r=await speak(m,label,task,msgs);if(r)out.push(r)}return out};
- const ideas=await round(team,'رأي مستقل','اقترح حلك للسؤال لوحدك وباختصار.',[q]);
- if(ideas.length<2){if(!ctl.signal.aborted)note('المجلس وقف: محتاجين رأيين على الأقل');if(abort===ctl)abort=null;return}
- const debate=await round(team,'نقاش','رد على آراء الباقيين: وافق أو اعترض أو طور فكرة، بالاسم والسبب. ولو غيرت رأيك قول.',[q,...ideas]);
- const facts=await round(check,'مراجعة','راجع الادعاءات وعلم على أي غلط أو كلام من غير دليل. انت معندكش بحث على النت، فمتقولش إنك اتأكدت من مصدر.',[q,...ideas,...debate]);
- const votes=await round(team,'تصويت','صوت لأفضل حل لعضو غيرك. اكتب الاسم وسبب واحد في سطر.',[q,...ideas,...debate,...facts]);
- if(!ctl.signal.aborted)await speak(chair,'القرار','انت رئيس المجلس. اكتب: الحل الفائز وليه، عدد الأصوات الفعلي، أهم الاعتراضات، الحاجات اللي محتاجة تتأكد، والخطوة الجاية.',[q,...ideas,...debate,...facts,...votes]);
- if(abort===ctl)abort=null;
+ const q=typed?await takeInput(c):[...S.msgs[c.id]].reverse().find(x=>x.me);
+ await session(async ctl=>{
+  const round=async(who,label,task,msgs)=>{
+   const out=[];
+   for(const m of who){if(ctl.signal.aborted)break;const r=await speak(m,c,ctl,{task:`انت ${m.name}. ${task}`,msgs},label);if(r)out.push(r);await sleep(2000)}
+   return out;
+  };
+  const ideas=await round(team,'رأي مستقل','اقترح حلك للسؤال لوحدك.',[q]);
+  if(ideas.length<2){if(!ctl.signal.aborted)note(c.id,'المجلس وقف: محتاجين رأيين على الأقل');return}
+  const debate=await round(team,'نقاش','رد على آراء الباقيين: وافق أو اعترض أو طور فكرة، بالاسم والسبب.',[q,...ideas]);
+  const facts=await round(check,'مراجعة','علم على أي غلط أو كلام من غير دليل. انت معندكش بحث على النت، فمتقولش إنك اتأكدت من مصدر.',[q,...ideas,...debate]);
+  const votes=await round(team,'تصويت','صوت لأفضل حل لعضو غيرك. اكتب الاسم وسبب واحد في سطر.',[q,...ideas,...debate,...facts]);
+  if(!ctl.signal.aborted)await round([chair],'القرار','انت رئيس المجلس. اكتب: الحل الفائز وليه، عدد الأصوات الفعلي، أهم الاعتراضات، اللي محتاج يتأكد، والخطوة الجاية.',[q,...ideas,...debate,...facts,...votes]);
+ });
 }
-$('council').onclick=council;
+
+/* ---------- المزامنة ---------- */
+function merge(a,b){
+ const gone=[...new Set([...a.gone,...(b.gone||[])])];
+ const byId=(x=[],y=[])=>[...new Map([...x,...y].map(i=>[i.id,i])).values()].filter(i=>!gone.includes(i.id));
+ const msgs={};
+ for(const k of new Set([...Object.keys(a.msgs),...Object.keys(b.msgs||{})])){
+  const l=byId(a.msgs[k],b.msgs?.[k]).sort((x,y)=>x.t-y.t);if(l.length)msgs[k]=l;
+ }
+ return {...a,...b,gone,msgs,contacts:byId(a.contacts,b.contacts),groups:byId(a.groups,b.groups),custom:byId(a.custom,b.custom)};
+}
+async function push(){
+ const {error}=await sb.from('app_state').upsert({user_id:user.id,data:S,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+ $('sbStatus').textContent=error?'فشل الحفظ: '+error.message:'اتحفظ ✓';
+}
+let sbConfig;
+async function client(){
+ if(sb&&sbConfig===C.sbUrl+C.sbKey)return sb;
+ const {createClient}=await limit(import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'));
+ sbConfig=C.sbUrl+C.sbKey;synced=false;return sb=createClient(C.sbUrl,C.sbKey);
+}
+async function connect(password){
+ await client();
+ if(password){const {error}=await limit(sb.auth.signInWithPassword({email:C.sbEmail,password}));if(error)throw new Error(error.message)}
+ user=(await limit(sb.auth.getSession())).data.session?.user;
+ if(!user)return false;
+ const {data,error}=await limit(sb.from('app_state').select('data').maybeSingle());
+ if(error)throw new Error(error.message);
+ if(data){S=merge(S,data.data);upgrade()}
+ synced=true;ls.set('state',S);render();push();
+ Object.values(S.msgs).flat().filter(m=>m.img).forEach(m=>upload(m.img));
+ return true;
+}
+
+/* ---------- الفحص ---------- */
+async function loadProvider(p){
+ const get=url=>fetch(url,{headers:auth(p),signal:AbortSignal.timeout(10000)}).then(async r=>{if(!r.ok)throw new Error(`خطأ ${r.status}: ${(await r.text()).slice(0,160)}`);return r.json()});
+ if(p==='openrouter')await get(base(p)+'/key');
+ const data=(await get(base(p)+'/models')).data;
+ if(p==='openrouter')data.filter(x=>x.architecture?.input_modalities?.includes('image')).forEach(x=>eyes.add(x.id));
+ let l=data.map(x=>x.id.replace(/^models\//,''));
+ if(p==='openrouter')l=l.filter(x=>x.endsWith(':free'));
+ models[p]=l.filter(x=>!/whisper|tts|embed|image|guard|audio|live|veo|imagen|orpheus/i.test(x)).sort();
+}
+let checking=false;
+async function boot(){
+ if(checking)return;checking=true;
+ $('boot').hidden=false;$('bootBtns').hidden=true;$('checks').textContent='';
+ const bad=[],tests=[];
+ const test=(name,fn)=>tests.push([name,fn]);
+ const warn=text=>({warn:text});
+ test('المتصفح والتخزين',async()=>{localStorage.setItem('t','1');localStorage.removeItem('t');if(!await db().catch(()=>null))return warn('الصور مش هتتحفظ على الجهاز')});
+ test('الإنترنت',async()=>{if(!navigator.onLine)throw new Error('مفيش نت')});
+ test('Supabase: الرابط والـ publishable key',async()=>{
+  const r=await fetch(C.sbUrl.replace(/\/$/,'')+'/auth/v1/settings',{headers:{apikey:C.sbKey},signal:AbortSignal.timeout(10000)});
+  if(!r.ok)throw new Error('الرابط أو المفتاح غلط ('+r.status+')');
+  if((await r.json()).disable_signup===false)return warn('التسجيل لسه مفتوح. اقفل Allow new users to sign up');
+ });
+ let logged=false;
+ test('Supabase: تسجيل الدخول وحفظ الشات',async()=>{logged=await connect();if(!logged)return warn('لسه مسجلتش دخول. اعمله من ⚙️')});
+ test('Supabase: حفظ الصور',async()=>{
+  if(!logged)return warn('محتاج تسجل دخول الأول');
+  const f=`${user.id}/_check.jpg`;
+  const {error}=await limit(sb.storage.from('chat-images').upload(f,new Blob(['x'],{type:'image/jpeg'}),{upsert:true,contentType:'image/jpeg'}));
+  if(error)throw new Error('شغّل ملف supabase.sql الجديد. '+error.message);
+  await sb.storage.from('chat-images').remove([f]);
+ });
+ const keyed=Object.keys(P).filter(p=>key(p)&&base(p));
+ if(!keyed.length)test('مفاتيح الـ AI',async()=>warn('مفيش ولا مفتاح. حطه من ⚙️'));
+ for(const p of keyed)test('مفتاح '+P[p].label,()=>loadProvider(p));
+ test('الأعضاء',async()=>{
+  if(!S.contacts.length)return warn('مفيش أعضاء لسه');
+  const off=S.contacts.filter(c=>!key(c.provider)||(models[c.provider]&&!models[c.provider].includes(c.model)));
+  if(off.length)return warn('محتاجين مفتاح أو موديل تاني: '+off.map(c=>c.name).join('، '));
+ });
+ test('شوف الصور',async()=>{if(!Object.keys(models).some(p=>models[p].some(m=>canSee(p,m))))return warn('مفيش موديل بيشوف صور. مفتاح Gemini بيحلها')});
+ let done=0;
+ for(const [name,fn] of tests){
+  const row=el('div',{textContent:'⏳ '+name});$('checks').append(row);row.scrollIntoView({block:'nearest'});
+  try{const r=await fn();if(r?.warn){bad.push(name);row.textContent='⚠️ '+name;row.append(el('small',{textContent:r.warn}))}else row.textContent='✅ '+name}
+  catch(e){bad.push(name);row.textContent='❌ '+name;row.append(el('small',{textContent:e.message}))}
+  $('bar').firstElementChild.style.width=(++done/tests.length*100)+'%';
+ }
+ checking=false;render();
+ $('bootText').textContent=bad.length?`في ${bad.length} حاجة محتاجة تبص عليها`:'كل حاجة تمام 🎉';
+ $('bootBtns').hidden=false;
+ if(!bad.length){await sleep(900);$('boot').hidden=true}
+}
+
+/* ---------- الإعدادات ---------- */
+function renderContacts(){
+ $('contacts').textContent='';
+ for(const m of S.contacts){
+  const name=el('input',{value:m.name,onchange:()=>{m.name=name.value.trim()||m.name;save()}});
+  const prov=el('select',{},...Object.entries(P).map(([id,p])=>new Option(p.label,id,false,id===m.provider)));
+  prov.onchange=()=>{m.provider=prov.value;m.model=pick(m.provider);save();renderContacts()};
+  const model=el('select',{dir:'ltr'},...[...new Set([m.model,...(models[m.provider]||[])])].filter(Boolean).map(x=>new Option(x,x,false,x===m.model)));
+  model.onchange=()=>{m.model=model.value;save()};
+  const per=el('select',{},new Option('من غير شخصية',''),...personas().map(x=>new Option('🎭 '+x.name,x.id,false,x.id===m.pid)));
+  per.onchange=()=>{m.pid=per.value;save()};
+  const del=el('button',{textContent:'🗑️',onclick:()=>{if(!confirm('تحذف '+m.name+'؟'))return;forget('p-'+m.id);S.gone.push(m.id);S.contacts=S.contacts.filter(x=>x!==m);if(current==='p-'+m.id)current=null;save();renderContacts()}});
+  $('contacts').append(el('div',{className:'card'},el('div',{className:'row'},name,del),el('div',{className:'row'},prov,model),el('div',{className:'row'},per)));
+ }
+}
+function renderPersonas(){
+ const sel=$('persoSel');sel.textContent='';
+ sel.append(...personas().map(x=>new Option(x.name,x.id)),new Option('➕ اعمل واحدة جديدة','new'));
+ sel.value=editing||PERSONAS[0].id;
+ const own=S.custom.find(x=>x.id===sel.value),isNew=sel.value==='new';
+ $('persoView').hidden=!!own||isNew;$('persoEdit').hidden=!own&&!isNew;$('pDel').hidden=!own;
+ $('persoView').textContent=personas().find(x=>x.id===sel.value)?.text||'';
+ $('pName').value=own?.name||'';$('pText').value=own?.text||'';
+}
+$('persoSel').onchange=()=>{editing=$('persoSel').value;renderPersonas()};
+$('pSave').onclick=()=>{
+ const name=$('pName').value.trim(),text=$('pText').value.trim();
+ if(!name||!text){alert('اكتب الاسم والشخصية');return}
+ let x=S.custom.find(x=>x.id===editing);
+ if(!x){x={id:'u-'+uid(),icon:'🎭',role:'عضو'};S.custom.push(x);editing=x.id}
+ Object.assign(x,{name,text});save();renderPersonas();renderContacts();
+};
+$('pDel').onclick=()=>{if(!confirm('تحذف الشخصية؟'))return;S.gone.push(editing);S.custom=S.custom.filter(x=>x.id!==editing);editing=null;save();renderPersonas();renderContacts()};
+
+function openSettings(){
+ $('secret').value=S.secret;$('rounds').value=S.rounds;$('sound').checked=C.sound;
+ for(const k of ['customBase','sbUrl','sbKey','sbEmail'])$(k).value=C[k];
+ renderContacts();renderPersonas();$('setDlg').showModal();
+}
+for(const [id,p] of Object.entries(P)){
+ const input=el('input',{type:'password',value:C.keys[id]||'',autocomplete:'off'});
+ input.oninput=()=>{C.keys[id]=input.value.trim();saveC()};
+ input.onchange=async()=>{
+  delete models[id];if(!key(id)||!base(id))return;
+  $('status').textContent='بيختبر '+p.label+'...';
+  try{await loadProvider(id);$('status').textContent='✅ '+p.label+' شغال'}catch(e){$('status').textContent='❌ '+p.label+': '+e.message}
+  renderContacts();render();
+ };
+ $('keys').append(el('label',{},p.label+' ',p.link?el('a',{href:p.link,target:'_blank',rel:'noopener',textContent:'(هاته من هنا)'}):'',input));
+}
 $('cast').onclick=()=>{
- const usable=p=>C.keys[p]&&(pick(p)||S.contacts.find(c=>c.provider===p&&c.model)?.model);
- if(!Object.keys(P).some(usable)){alert('حط مفتاح ودوس "هات الموديلات" الأول');return}
+ const usable=p=>key(p)&&pick(p);
+ if(!Object.keys(P).some(usable)){alert('حط مفتاح شغال الأول');return}
  for(const x of PERSONAS){
   if(S.contacts.some(c=>c.id===x.id))continue;
   const p=x.pref.find(usable)||Object.keys(P).find(usable);
   S.gone=S.gone.filter(i=>i!==x.id);
-  S.contacts.push({id:x.id,name:x.name,role:x.role,persona:x.text,provider:p,model:usable(p)});
+  S.contacts.push({id:x.id,pid:x.id,name:x.name,provider:p,model:pick(p)});
  }
  if(!S.groups.some(g=>g.id==='g-council')){S.gone=S.gone.filter(i=>i!=='g-council');S.groups.push({id:'g-council',name:'المجلس 🏛️',members:PERSONAS.map(x=>x.id)})}
- save();renderSettings();render();
+ save();renderContacts();render();
 };
-$('send').onclick=()=>{
- const c=chat(current),t=$('text').value.trim();if(!c||!t||abort)return;
- $('text').value='';add(c.id,'انت',t,true);
- const tagged=c.members.filter(m=>t.toLowerCase().includes('@'+m.name.toLowerCase()));
- run(c,tagged.length?tagged:target==='all'?c.members:c.members.filter(m=>m.id===target));
+$('add').onclick=()=>{
+ const p=Object.keys(P).find(p=>key(p))||'gemini';
+ S.contacts.push({id:'m-'+uid(),pid:'',name:'عضو '+(S.contacts.length+1),provider:p,model:pick(p)});save();renderContacts();render();
 };
-$('go').onclick=()=>{const c=chat(current);if(c&&!abort&&S.msgs[c.id]?.length)run(c,c.members)};
-$('stop').onclick=()=>{abort?.abort();abort=null;renderChat()};
-$('text').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('send').click()}};
-$('back').onclick=()=>document.body.classList.remove('open');
-function forget(id){S.gone.push(...(S.msgs[id]||[]).map(m=>m.id));delete S.msgs[id]}
-$('clear').onclick=()=>{if(confirm('تمسح الرسايل؟')){$('stop').click();forget(current);save();render()}};
-$('delGroup').onclick=()=>{if(confirm('تحذف المجموعة؟')){$('stop').click();forget(current);S.gone.push(current);S.groups=S.groups.filter(g=>g.id!==current);current=null;document.body.classList.remove('open');save();render()}};
+$('secret').onchange=()=>{S.secret=$('secret').value;save()};
+$('resetSecret').onclick=()=>{S.secret=$('secret').value=SECRET;save()};
+$('rounds').onchange=()=>{S.rounds=+$('rounds').value;save()};
+$('sound').onchange=()=>{C.sound=$('sound').checked;saveC();beep(true)};
+for(const k of ['customBase','sbUrl','sbKey','sbEmail'])$(k).onchange=()=>{C[k]=$(k).value.trim();saveC()};
+$('login').onclick=async()=>{
+ $('sbStatus').textContent='بيدخل...';
+ try{if(!await connect($('sbPass').value))$('sbStatus').textContent='اكتب الإيميل والباسورد'}catch(e){$('sbStatus').textContent='مشكلة: '+e.message}
+};
 
+/* ---------- الأزرار ---------- */
+function forget(cid){
+ const list=S.msgs[cid]||[];
+ if(synced){const files=list.filter(m=>m.img).map(m=>path(m.img));if(files.length)sb.storage.from('chat-images').remove(files)}
+ S.gone.push(...list.map(m=>m.id));delete S.msgs[cid];delete errors[cid];
+}
+const stop=()=>{abort?.abort();abort=null;busy(null)};
+function setPending(data){pending=data;$('preview').hidden=!data;if(data)$('prevImg').src=data;$('file').value=''}
+$('attach').onclick=()=>$('file').click();
+$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;try{setPending(await shrink(f))}catch{alert('الصورة دي مش عارف أفتحها. جرب JPG أو PNG')}};
+$('noImg').onclick=()=>setPending(null);
+$('send').onclick=send;
+$('stop').onclick=stop;
+$('text').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};
+$('council').onclick=council;
+$('more').onclick=e=>{e.stopPropagation();$('menu').hidden=!$('menu').hidden};
+document.addEventListener('click',()=>$('menu').hidden=true);
+$('go').onclick=()=>{const c=chat(current);if(c&&!abort&&S.msgs[c.id]?.length)run(c,c.members,1)};
+$('clear').onclick=()=>{if(confirm('تمسح الرسايل؟')){stop();forget(current);save();render()}};
+$('delGroup').onclick=()=>{if(confirm('تحذف المجموعة؟')){stop();forget(current);S.gone.push(current);S.groups=S.groups.filter(g=>g.id!==current);current=null;document.body.classList.remove('open');save();render()}};
+$('back').onclick=()=>{current=null;document.body.classList.remove('open');render()};
 $('newGroup').onclick=()=>{
  if(!S.contacts.length){alert('ضيف أعضاء من ⚙️ الأول');return}
  $('gName').value='';$('gMembers').textContent='';
@@ -266,79 +672,16 @@ $('gSave').onclick=()=>{
  const members=[...$('gMembers').querySelectorAll('input:checked')].map(i=>i.value);
  if(!members.length){alert('اختار عضو على الأقل');return}
  const g={id:'g-'+uid(),name:$('gName').value.trim()||'المجموعة',members};
- S.groups.push(g);current=g.id;target='all';save();document.body.classList.add('open');$('groupDlg').close();render();
+ S.groups.push(g);save();$('groupDlg').close();open(g.id);
 };
-document.querySelectorAll('.close').forEach(b=>b.onclick=()=>{b.closest('dialog').close();render()});
-
-function pick(p){const l=models[p]||[];for(const r of P[p].prefer){const f=l.filter(x=>r.test(x)).sort().reverse();if(f.length)return f[0]}return l[0]||''}
-function renderSettings(){
- $('contacts').textContent='';
- for(const m of S.contacts){
-  const name=el('input',{value:m.name,onchange:()=>{m.name=name.value.trim()||m.name;save()}});
-  const prov=el('select',{},...Object.entries(P).map(([id,p])=>new Option(p.label,id,false,id===m.provider)));
-  prov.onchange=()=>{m.provider=prov.value;m.model=pick(m.provider);save();renderSettings()};
-  const listId='l-'+m.id;
-  const model=el('input',{value:m.model,dir:'ltr',placeholder:'اسم الموديل',onchange:()=>{m.model=model.value.trim();save()}});
-  model.setAttribute('list',listId);
-  const del=el('button',{textContent:'×',onclick:()=>{if(!confirm('تحذف '+m.name+'؟'))return;forget('p-'+m.id);S.gone.push(m.id);S.contacts=S.contacts.filter(x=>x!==m);if(current==='p-'+m.id)current=null;save();renderSettings()}});
-  $('contacts').append(el('div',{className:'row'},name,prov,model,del),el('textarea',{value:m.persona||'',rows:2,placeholder:'شخصية '+m.name,onchange:e=>{m.persona=e.target.value.trim();save()}}),el('datalist',{id:listId},...(models[m.provider]||[]).map(x=>new Option(x))));
- }
-}
-$('add').onclick=()=>{const p=Object.keys(P).find(p=>C.keys[p])||'gemini';S.contacts.push({id:'m-'+uid(),name:'عضو '+(S.contacts.length+1),provider:p,model:pick(p)});save();renderSettings();render()};
-$('openSet').onclick=()=>{$('secret').value=S.secret;$('rounds').value=S.rounds;for(const k of ['customBase','sbUrl','sbKey','sbEmail'])$(k).value=C[k];renderSettings();$('setDlg').showModal()};
-$('secret').onchange=()=>{S.secret=$('secret').value;save()};
-$('resetSecret').onclick=()=>{S.secret=$('secret').value=SECRET;save()};
-$('rounds').onchange=()=>{S.rounds=+$('rounds').value;save()};
-for(const k of ['customBase','sbUrl','sbKey','sbEmail'])$(k).onchange=()=>{C[k]=$(k).value.trim();saveC()};
-for(const [id,p] of Object.entries(P)){
- const i=el('input',{type:'password',value:C.keys[id]||'',oninput:()=>{C.keys[id]=i.value.trim();saveC()}});
- $('keys').append(el('label',{},'مفتاح '+p.label+' ',p.link?el('a',{href:p.link,target:'_blank',rel:'noopener',textContent:'(هاته من هنا)'}):'',i));
-}
-$('load').onclick=async()=>{
- $('status').textContent='بيحمّل...';const out=[];
- for(const [id,p] of Object.entries(P)){
-  if(!C.keys[id]||!base(id))continue;
-  try{
-   const r=await fetch(base(id)+'/models',{headers:auth(id)});
-   if(!r.ok)throw new Error(r.status);
-   let l=(await r.json()).data.map(x=>x.id.replace(/^models\//,''));
-   if(id==='openrouter')l=l.filter(x=>x.endsWith(':free'));
-   models[id]=l.filter(x=>!/whisper|tts|embed|image|guard|audio|live|veo|imagen/i.test(x)).sort();
-   if(!S.contacts.some(c=>c.provider===id))S.contacts.push({id,name:p.label,provider:id,model:pick(id)});
-   out.push(p.label+' ✓');
-  }catch(e){out.push(p.label+' ✗ ('+e.message+')')}
- }
- $('status').textContent=out.join('  ')||'حط مفتاح الأول';save();renderSettings();render();
-};
-
-function merge(a,b){
- const gone=[...new Set([...a.gone,...b.gone])];
- const byId=(x,y)=>[...new Map([...x,...y].map(i=>[i.id,i])).values()].filter(i=>!gone.includes(i.id));
- const msgs={};
- for(const k of new Set([...Object.keys(a.msgs),...Object.keys(b.msgs)])){
-  const l=byId(a.msgs[k]||[],b.msgs[k]||[]).sort((x,y)=>x.t-y.t);if(l.length)msgs[k]=l;
- }
- return {...a,...b,gone,msgs,contacts:byId(a.contacts,b.contacts),groups:byId(a.groups,b.groups)};
-}
-async function push(){
- const {error}=await sb.from('app_state').upsert({data:S,updated_at:new Date().toISOString()},{onConflict:'user_id'});
- $('sbStatus').textContent=error?'فشل الحفظ: '+error.message:'اتحفظ ✓';
-}
-async function connect(password){
- if(!C.sbUrl||!C.sbKey)return;
- try{
-  const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-  sb=createClient(C.sbUrl,C.sbKey);synced=false;
-  if(password){const {error}=await sb.auth.signInWithPassword({email:C.sbEmail,password});if(error)throw error}
-  if(!(await sb.auth.getSession()).data.session)return;
-  const {data,error}=await sb.from('app_state').select('data').maybeSingle();
-  if(error)throw error;
-  if(data)S=merge(S,data.data);
-  synced=true;ls.set('state',S);render();await push();
- }catch(e){$('sbStatus').textContent='مشكلة: '+e.message}
-}
-$('login').onclick=()=>connect($('sbPass').value);
-render();connect();
+$('openSet').onclick=openSettings;
+document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('setDlg').onclose=()=>render();
+$('enter').onclick=()=>$('boot').hidden=true;
+$('recheck').onclick=boot;
+$('bootSet').onclick=()=>{$('boot').hidden=true;openSettings()};
+$('fullCheck').onclick=()=>{$('setDlg').close();boot()};
+render();boot();
 </script>
 </body>
 </html>
