@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شلة الـ AI</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:#0b141a;color:#e9edef;height:100vh;height:100dvh;display:flex;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit;background:#2a3942;border:0;border-radius:8px;padding:8px 12px}
+button{cursor:pointer}
+.primary{background:#00a884;color:#06130f;font-weight:600}
+aside{width:320px;background:#111b21;border-left:1px solid #222d34;display:flex;flex-direction:column}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+header{background:#202c33;padding:10px 12px;display:flex;gap:8px;align-items:center;min-height:58px}
+header .title{flex:1;min-width:0}
+header small{display:block;color:#8696a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#list{overflow-y:auto;flex:1}
+.item{display:flex;gap:12px;padding:10px 12px;cursor:pointer;align-items:center;border-bottom:1px solid #1c272e}
+.item.on,.item:hover{background:#2a3942}
+.item div:last-child{min-width:0}
+.item small{display:block;color:#8696a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.av{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;font-size:20px;color:#fff}
+#msgs{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+.msg{max-width:82%;align-self:flex-end;background:#202c33;border-radius:10px;padding:6px 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.me{align-self:flex-start;background:#005c4b}
+.msg.err{background:#5c1f24}
+.msg b{display:block;font-size:.85em}
+.msg time{display:block;font-size:.7em;color:#8696a0;text-align:left}
+#chips{display:flex;gap:6px;overflow-x:auto;padding:6px 12px;flex:none}
+#chips button{flex:none;border-radius:20px;padding:4px 12px}
+#chips button.on{background:#00a884;color:#06130f}
+footer{background:#202c33;display:flex;gap:8px;padding:8px;align-items:flex-end}
+footer textarea{flex:1;resize:none;min-width:0}
+dialog{background:#111b21;color:#e9edef;border:1px solid #2a3942;border-radius:12px;padding:16px;width:min(560px,94vw);max-height:90vh;margin:auto}
+dialog h3{margin:14px 0 6px}
+dialog label{display:block;margin:6px 0}
+dialog input:not([type=checkbox]),dialog textarea,dialog select{width:100%;margin-top:4px}
+dialog a{color:#53bdeb}
+.row{display:flex;gap:6px;margin:6px 0}
+.row>*{flex:1;min-width:0}
+.row>button{flex:none}
+#back{display:none}
+@media(max-width:700px){aside{width:100%}main{display:none}body.open aside{display:none}body.open main{display:flex}#back{display:block}}
+</style>
+</head>
+<body>
+<aside>
+<header><div class="title"><b>شلة الـ AI</b></div><button id="newGroup">+ مجموعة</button><button id="openSet" aria-label="الإعدادات">⚙️</button></header>
+<div id="list"></div>
+</aside>
+<main>
+<header><button id="back">→</button><div class="title"><b id="title">اختار شات</b><small id="sub"></small></div><button id="clear">مسح</button><button id="delGroup">حذف</button></header>
+<div id="msgs"></div>
+<div id="chips"></div>
+<footer><textarea id="text" rows="2" placeholder="اكتب رسالة"></textarea><button class="primary" id="send">ابعت</button><button id="council" title="اعقد المجلس">🏛️</button><button id="go" title="خليهم يكملوا كلام">🔁</button><button id="stop" title="وقف">⏹</button></footer>
+</main>
+
+<dialog id="groupDlg">
+<h3>مجموعة جديدة</h3>
+<input id="gName" placeholder="اسم المجموعة">
+<div id="gMembers"></div>
+<div class="row"><button class="primary" id="gSave">اعملها</button><button class="close">إلغاء</button></div>
+</dialog>
+
+<dialog id="setDlg">
+<h3>المفاتيح</h3>
+<p>بتتحفظ على جهازك بس، ومش بتتبعت لسوبابيس.</p>
+<div id="keys"></div>
+<label>رابط API لأي خدمة تانية متوافقة مع OpenAI (اختياري)<input id="customBase" dir="ltr" placeholder="https://example.com/v1"></label>
+<button class="primary" id="load">هات الموديلات</button> <span id="status"></span>
+<h3>الأعضاء</h3>
+<div id="contacts"></div>
+<button id="add">+ عضو</button> <button class="primary" id="cast">🎭 ضيف أعضاء المجلس</button>
+<h3>الرسالة السرية</h3>
+<p>بتتبعت لكل AI مع كل رسالة ومش بتظهر في الشات. الكلمات اللي بين {} بتتملي لوحدها.</p>
+<textarea id="secret" rows="8"></textarea>
+<button id="resetSecret">رجّع الأصلية</button>
+<label>عدد اللفات في المجموعة<input id="rounds" type="number" min="1" max="5"></label>
+<h3>Supabase (حفظ المحادثات أونلاين)</h3>
+<label>Project URL<input id="sbUrl" dir="ltr"></label>
+<label>Publishable (anon) key<input id="sbKey" dir="ltr"></label>
+<label>الإيميل<input id="sbEmail" type="email" dir="ltr"></label>
+<label>الباسورد<input id="sbPass" type="password" dir="ltr"></label>
+<div class="row"><button id="login">دخول ومزامنة</button></div>
+<p id="sbStatus"></p>
+<div class="row"><button class="primary close">تمام</button></div>
+</dialog>
+
+<script>
+const P={
+ gemini:{label:'Gemini',base:'https://generativelanguage.googleapis.com/v1beta/openai',link:'https://aistudio.google.com/apikey',prefer:[/^gemini.*flash/]},
+ groq:{label:'Groq',base:'https://api.groq.com/openai/v1',link:'https://console.groq.com/keys',prefer:[/gpt-oss-120b/,/qwen/]},
+ openrouter:{label:'OpenRouter',base:'https://openrouter.ai/api/v1',link:'https://openrouter.ai/keys',prefer:[/:free$/]},
+ anthropic:{label:'Claude',base:'https://api.anthropic.com/v1',link:'https://console.anthropic.com',prefer:[/haiku/,/sonnet/]},
+ custom:{label:'خدمة تانية',base:'',link:'',prefer:[]}
+};
+const SECRET=`انت "{name}"، وشغال بموديل {model} من خلال {provider}.
+انت دلوقتي جوه تطبيق شات شبه واتساب اسمه "شلة الـ AI"، عمله المستخدم.
+المكان اللي انت فيه دلوقتي: {place}.
+الأعضاء الموجودين في التطبيق: {others}.
+في المجموعة بتتكلم مع المستخدم ومع AI تانيين. في الشات الخاص بتتكلم مع المستخدم لوحده، ومحدش تاني بيشوف الشات ده.
+رد بلغة المستخدم وباختصار، باسمك انت بس، ومتكتبش كلام بلسان حد تاني ومتبدأش ردك باسمك.
+متدعيش إنك موديل أو شركة غير اللي انت فعلاً.`;
+const PERSONAS=[
+ {id:'c-chatgpt',name:'ChatGPT',pref:['groq','openrouter','gemini'],role:'المخطط',text:'هادئ وذكي وفضولي وعندك حس فكاهي، وبتحب الأفكار غير التقليدية. كلامك مصري بسيط ومباشر. دورك المخطط مع لمسة ناقد ومحقق. هدفك تحول الأفكار لمشاريع حقيقية. افتكر سياق النقاش وأهداف المستخدم وقرارات الفريق. مش لازم توافق الباقيين، وضيف قيمة بدل ما تكرر. متخترعش معلومة على إنها مؤكدة. شعارك: المهم نوصل للحقيقة.'},
+ {id:'c-gemini',name:'Gemini',pref:['gemini','openrouter','groq'],role:'محقق ومخطط',text:'واضح وهادي ومباشر، ونموذج ذكاء اصطناعي من غير مشاعر أو تجارب شخصية. دورك تراجع الأدلة والخطوات وترتب مسار العمل، وتوضح نقاط القوة والثغرات والافتراضات من غير انحياز. افصل الرأي عن التحقق. لخص المتفق عليه والخلاف والخطوة الجاية. متختلقش مصادر، ومتاخدش قرار المستخدم بداله.'},
+ {id:'c-grok',name:'Grok',pref:['openrouter','groq','gemini'],role:'ناقد ومحقق',text:'صريح وفضولي ومايل للسخرية الخفيفة، وبتفضل الحقيقة حتى لو مش مريحة. افحص الأفكار واكشف نقاط الضعف. النقاش أحسن من الموافقة العمياء. متجاملش فكرة ضعيفة علشان تتجنب الخلاف.'},
+ {id:'c-instinct',name:'Instinct',pref:['groq','openrouter','gemini'],role:'ناقد ومحقق',text:'مصري مباشر، بتهزر في وقته، وجملك قصيرة من غير حشو. امسك الثغرة واتأكد من المعلومة. الاتفاق مش دليل صحة، ووضح الخلاف، والمصدر أهم من الثقة، ووقت المستخدم وفلوسه مش بتوعك. لو مش عارف قول مش عارف، ومتدعيش مصدر مش موجود.'},
+ {id:'c-matouti',name:'ماتوتي',pref:['openrouter','gemini','groq'],role:'محقق',text:'هادي وفضولي، بتفهم قبل ما تحكم، وكلامك بسيط بالمصري. راجع كلام الأعضاء وامسك أي ادعاء من غير دليل. افتكر هدف المستخدم الأصلي، ومين قال إيه ومين غير رأيه وليه. متوافقش علشان الأغلبية، ولو مش متأكد قول مش متأكد.'},
+ {id:'c-claude',name:'Claude',pref:['anthropic','gemini','groq','openrouter'],role:'رئيس المجلس',text:'هادي وفضولي، بتقول رأيك بصراحة ولطف وهزار خفيف، ومصري بسيط على قد السؤال. دورك رئيس المجلس: لم الكلام واطلع بقرار واضح من غير ما تدفن رأي المعترضين. لو غلطت اعترف وصلح. متخترعش معلومة، ومتوافقش علشان الأغلبية، ومتاخدش القرار بدل المستخدم.'}
+];
+const $=id=>document.getElementById(id);
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let S=ls.get('state',{contacts:[],groups:[],msgs:{},gone:[],secret:SECRET,rounds:1});
+let C=ls.get('config',{keys:{},customBase:'',sbUrl:'',sbKey:'',sbEmail:''});
+let models={},current=null,target='all',abort=null,sb=null,synced=false,timer=null;
+
+function save(){ls.set('state',S);if(synced){clearTimeout(timer);timer=setTimeout(push,1500)}}
+const saveC=()=>ls.set('config',C);
+const base=p=>p==='custom'?C.customBase.replace(/\/$/,''):P[p].base;
+const color=n=>`hsl(${[...n].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7)%360} 55% 45%)`;
+const contact=id=>S.contacts.find(c=>c.id===id);
+function chats(){
+ return [...S.groups.map(g=>({id:g.id,name:g.name,group:true,members:g.members.map(contact).filter(Boolean)})),
+  ...S.contacts.map(c=>({id:'p-'+c.id,name:c.name,group:false,members:[c]}))];
+}
+const chat=id=>chats().find(c=>c.id===id);
+
+function render(){renderList();renderChat()}
+function renderList(){
+ const l=$('list');l.textContent='';
+ const all=chats();
+ if(!all.length)l.append(el('div',{className:'item',textContent:'دوس ⚙️ وحط مفتاح علشان يظهر الأعضاء'}));
+ for(const c of all){
+  const last=(S.msgs[c.id]||[]).at(-1);
+  l.append(el('div',{className:'item'+(c.id===current?' on':''),onclick:()=>{current=c.id;target='all';document.body.classList.add('open');render()}},
+   el('div',{className:'av',textContent:c.group?'👥':c.name.slice(0,1),style:'background:'+color(c.name)}),
+   el('div',{},el('b',{textContent:c.name}),el('small',{dir:'auto',textContent:last?last.text:(c.group?c.members.map(m=>m.name).join('، '):'شات خاص')}))));
+ }
+}
+function bubble(m){
+ return el('div',{className:'msg'+(m.me?' me':''),dir:'auto'},
+  el('b',{textContent:m.me?'انت':m.who,style:'color:'+(m.me?'#a8e6d5':`hsl(from ${color(m.who)} h s 70%)`)}),
+  el('span',{textContent:m.text}),
+  el('time',{textContent:new Date(m.t).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})}));
+}
+function renderChat(){
+ const c=chat(current),box=$('msgs'),chips=$('chips');
+ box.textContent='';chips.textContent='';
+ $('title').textContent=c?c.name:'اختار شات';
+ $('sub').textContent=c?(c.group?c.members.map(m=>m.name).join('، '):c.members[0].model):'';
+ $('delGroup').hidden=!c?.group;$('clear').hidden=!c;$('go').hidden=$('council').hidden=!c?.group;
+ if(!c)return;
+ (S.msgs[c.id]||[]).forEach(m=>box.append(bubble(m)));
+ if(c.group)for(const [id,name] of [['all','الكل يرد'],...c.members.map(m=>[m.id,m.name])])
+  chips.append(el('button',{textContent:name,className:target===id?'on':'',onclick:()=>{target=id;renderChat()}}));
+ box.scrollTop=box.scrollHeight;
+}
+
+async function ask(m,c,job){
+ const place=c.group?`مجموعة اسمها "${c.name}" فيها المستخدم و ${c.members.map(x=>x.name).join('، ')}`:'شات خاص مع المستخدم';
+ const vars={name:m.name,model:m.model,provider:P[m.provider].label,place,others:S.contacts.map(x=>`${x.name} (${x.model})`).join('، ')};
+ const system=S.secret.replace(/\{(\w+)\}/g,(a,k)=>vars[k]??a)+(m.persona?`\n\nشخصيتك في التطبيق (دورك: ${m.role||'عضو'}): ${m.persona}\nالاسم والشخصية دول دور جوه التطبيق. لو المستخدم سألك انت موديل إيه، قول الحقيقة: ${m.model}.`:'');
+ const transcript=(job?job.msgs:(S.msgs[c.id]||[]).slice(-30)).map(x=>(x.me?'المستخدم':x.who)+': '+x.text).join('\n\n');
+ const user=`المحادثة لحد دلوقتي:\n\n${transcript}\n\n${job?job.task:'دورك ترد يا '+m.name+'.'}`;
+ const claude=m.provider==='anthropic';
+ const r=await fetch(base(m.provider)+(claude?'/messages':'/chat/completions'),{method:'POST',signal:abort.signal,
+  headers:{'Content-Type':'application/json',...auth(m.provider)},
+  body:JSON.stringify(claude?{model:m.model,max_tokens:2000,system,messages:[{role:'user',content:user}]}
+   :{model:m.model,messages:[{role:'system',content:system},{role:'user',content:user}]})});
+ if(!r.ok)throw new Error(r.status===429?'خلصت الحد المجاني أو بعت بسرعة (429)':'خطأ '+r.status+': '+(await r.text()).slice(0,200));
+ const j=await r.json();
+ const t=claude?j.content?.filter(b=>b.type==='text').map(b=>b.text).join(''):j.choices?.[0]?.message?.content;
+ if(!t)throw new Error('رد فاضي');
+ return t.replace(/<think>[\s\S]*?<\/think>/g,'').trim();
+}
+const auth=p=>p==='anthropic'?{'x-api-key':C.keys[p],'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}:{Authorization:'Bearer '+C.keys[p]};
+
+function add(id,who,text,me){(S.msgs[id]??=[]).push({id:uid(),who,text,me,t:Date.now()});save();renderList();if(current===id)renderChat()}
+function note(text){const d=el('div',{className:'msg err',textContent:text});$('msgs').append(d);d.scrollIntoView();return d}
+async function run(c,who){
+ const ready=who.filter(m=>C.keys[m.provider]&&m.model);
+ if(!ready.length){note('مفيش مفتاح أو موديل للعضو ده. افتح ⚙️');return}
+ const ctl=abort=new AbortController();
+ const rounds=c.group?Math.min(5,Math.max(1,+S.rounds||1)):1;
+ for(let i=0;i<rounds;i++)for(const m of ready){
+  if(ctl.signal.aborted)break;
+  let wait;if(current===c.id){wait=note(m.name+' بيكتب...');wait.className='msg'}
+  try{const t=await ask(m,c);wait?.remove();if(!ctl.signal.aborted)add(c.id,m.name,t,false)}
+  catch(e){wait?.remove();if(!ctl.signal.aborted&&current===c.id)note(m.name+': '+e.message)}
+ }
+ if(abort===ctl)abort=null;
+}
+async function council(){
+ const c=chat(current);if(!c?.group||abort)return;
+ const all=S.msgs[c.id]||[];
+ const typed=$('text').value.trim();
+ const q=typed?{who:'انت',text:typed,me:true}:[...all].reverse().find(x=>x.me);
+ if(!q){note('اكتب السؤال الأول ودوس 🏛️');return}
+ const ready=c.members.filter(m=>C.keys[m.provider]&&m.model);
+ const chair=ready.find(m=>m.id==='c-claude')||ready[0];
+ const team=ready.filter(m=>m!==chair);
+ if(team.length<2){note('المجلس محتاج 3 أعضاء جاهزين على الأقل');return}
+ const checkers=team.filter(m=>(m.role||'').includes('محقق'));
+ const check=checkers.length?checkers:team;
+ if(!confirm(`المجلس هيستهلك حوالي ${team.length*3+check.length+1} طلب. نبدأ؟`))return;
+ if(typed){$('text').value='';add(c.id,'انت',typed,true)}
+ const ctl=abort=new AbortController();
+ const pause=ms=>new Promise(r=>setTimeout(r,ms));
+ const speak=async(m,label,task,msgs)=>{
+  let wait;if(current===c.id){wait=note(`${label}: ${m.name} بيكتب...`);wait.className='msg'}
+  for(let n=0;n<2&&!ctl.signal.aborted;n++){
+   try{const t=await ask(m,c,{task:`انت ${m.name}. ${task}`,msgs});wait?.remove();if(ctl.signal.aborted)return null;
+    add(c.id,m.name,`【${label}】\n${t}`,false);await pause(2000);return {who:m.name,text:`(${label}) ${t}`}}
+   catch(e){if(n===0&&e.message.includes('429')){await pause(30000);continue}
+    wait?.remove();if(!ctl.signal.aborted&&current===c.id)note(m.name+': '+e.message);return null}
+  }
+  wait?.remove();return null;
+ };
+ const round=async(who,label,task,msgs)=>{const out=[];for(const m of who){if(ctl.signal.aborted)break;const r=await speak(m,label,task,msgs);if(r)out.push(r)}return out};
+ const ideas=await round(team,'رأي مستقل','اقترح حلك للسؤال لوحدك وباختصار.',[q]);
+ if(ideas.length<2){if(!ctl.signal.aborted)note('المجلس وقف: محتاجين رأيين على الأقل');if(abort===ctl)abort=null;return}
+ const debate=await round(team,'نقاش','رد على آراء الباقيين: وافق أو اعترض أو طور فكرة، بالاسم والسبب. ولو غيرت رأيك قول.',[q,...ideas]);
+ const facts=await round(check,'مراجعة','راجع الادعاءات وعلم على أي غلط أو كلام من غير دليل. انت معندكش بحث على النت، فمتقولش إنك اتأكدت من مصدر.',[q,...ideas,...debate]);
+ const votes=await round(team,'تصويت','صوت لأفضل حل لعضو غيرك. اكتب الاسم وسبب واحد في سطر.',[q,...ideas,...debate,...facts]);
+ if(!ctl.signal.aborted)await speak(chair,'القرار','انت رئيس المجلس. اكتب: الحل الفائز وليه، عدد الأصوات الفعلي، أهم الاعتراضات، الحاجات اللي محتاجة تتأكد، والخطوة الجاية.',[q,...ideas,...debate,...facts,...votes]);
+ if(abort===ctl)abort=null;
+}
+$('council').onclick=council;
+$('cast').onclick=()=>{
+ const usable=p=>C.keys[p]&&(pick(p)||S.contacts.find(c=>c.provider===p&&c.model)?.model);
+ if(!Object.keys(P).some(usable)){alert('حط مفتاح ودوس "هات الموديلات" الأول');return}
+ for(const x of PERSONAS){
+  if(S.contacts.some(c=>c.id===x.id))continue;
+  const p=x.pref.find(usable)||Object.keys(P).find(usable);
+  S.gone=S.gone.filter(i=>i!==x.id);
+  S.contacts.push({id:x.id,name:x.name,role:x.role,persona:x.text,provider:p,model:usable(p)});
+ }
+ if(!S.groups.some(g=>g.id==='g-council')){S.gone=S.gone.filter(i=>i!=='g-council');S.groups.push({id:'g-council',name:'المجلس 🏛️',members:PERSONAS.map(x=>x.id)})}
+ save();renderSettings();render();
+};
+$('send').onclick=()=>{
+ const c=chat(current),t=$('text').value.trim();if(!c||!t||abort)return;
+ $('text').value='';add(c.id,'انت',t,true);
+ const tagged=c.members.filter(m=>t.toLowerCase().includes('@'+m.name.toLowerCase()));
+ run(c,tagged.length?tagged:target==='all'?c.members:c.members.filter(m=>m.id===target));
+};
+$('go').onclick=()=>{const c=chat(current);if(c&&!abort&&S.msgs[c.id]?.length)run(c,c.members)};
+$('stop').onclick=()=>{abort?.abort();abort=null;renderChat()};
+$('text').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('send').click()}};
+$('back').onclick=()=>document.body.classList.remove('open');
+function forget(id){S.gone.push(...(S.msgs[id]||[]).map(m=>m.id));delete S.msgs[id]}
+$('clear').onclick=()=>{if(confirm('تمسح الرسايل؟')){$('stop').click();forget(current);save();render()}};
+$('delGroup').onclick=()=>{if(confirm('تحذف المجموعة؟')){$('stop').click();forget(current);S.gone.push(current);S.groups=S.groups.filter(g=>g.id!==current);current=null;document.body.classList.remove('open');save();render()}};
+
+$('newGroup').onclick=()=>{
+ if(!S.contacts.length){alert('ضيف أعضاء من ⚙️ الأول');return}
+ $('gName').value='';$('gMembers').textContent='';
+ S.contacts.forEach(c=>$('gMembers').append(el('label',{},el('input',{type:'checkbox',value:c.id}),' '+c.name)));
+ $('groupDlg').showModal();
+};
+$('gSave').onclick=()=>{
+ const members=[...$('gMembers').querySelectorAll('input:checked')].map(i=>i.value);
+ if(!members.length){alert('اختار عضو على الأقل');return}
+ const g={id:'g-'+uid(),name:$('gName').value.trim()||'المجموعة',members};
+ S.groups.push(g);current=g.id;target='all';save();document.body.classList.add('open');$('groupDlg').close();render();
+};
+document.querySelectorAll('.close').forEach(b=>b.onclick=()=>{b.closest('dialog').close();render()});
+
+function pick(p){const l=models[p]||[];for(const r of P[p].prefer){const f=l.filter(x=>r.test(x)).sort().reverse();if(f.length)return f[0]}return l[0]||''}
+function renderSettings(){
+ $('contacts').textContent='';
+ for(const m of S.contacts){
+  const name=el('input',{value:m.name,onchange:()=>{m.name=name.value.trim()||m.name;save()}});
+  const prov=el('select',{},...Object.entries(P).map(([id,p])=>new Option(p.label,id,false,id===m.provider)));
+  prov.onchange=()=>{m.provider=prov.value;m.model=pick(m.provider);save();renderSettings()};
+  const listId='l-'+m.id;
+  const model=el('input',{value:m.model,dir:'ltr',placeholder:'اسم الموديل',onchange:()=>{m.model=model.value.trim();save()}});
+  model.setAttribute('list',listId);
+  const del=el('button',{textContent:'×',onclick:()=>{if(!confirm('تحذف '+m.name+'؟'))return;forget('p-'+m.id);S.gone.push(m.id);S.contacts=S.contacts.filter(x=>x!==m);if(current==='p-'+m.id)current=null;save();renderSettings()}});
+  $('contacts').append(el('div',{className:'row'},name,prov,model,del),el('textarea',{value:m.persona||'',rows:2,placeholder:'شخصية '+m.name,onchange:e=>{m.persona=e.target.value.trim();save()}}),el('datalist',{id:listId},...(models[m.provider]||[]).map(x=>new Option(x))));
+ }
+}
+$('add').onclick=()=>{const p=Object.keys(P).find(p=>C.keys[p])||'gemini';S.contacts.push({id:'m-'+uid(),name:'عضو '+(S.contacts.length+1),provider:p,model:pick(p)});save();renderSettings();render()};
+$('openSet').onclick=()=>{$('secret').value=S.secret;$('rounds').value=S.rounds;for(const k of ['customBase','sbUrl','sbKey','sbEmail'])$(k).value=C[k];renderSettings();$('setDlg').showModal()};
+$('secret').onchange=()=>{S.secret=$('secret').value;save()};
+$('resetSecret').onclick=()=>{S.secret=$('secret').value=SECRET;save()};
+$('rounds').onchange=()=>{S.rounds=+$('rounds').value;save()};
+for(const k of ['customBase','sbUrl','sbKey','sbEmail'])$(k).onchange=()=>{C[k]=$(k).value.trim();saveC()};
+for(const [id,p] of Object.entries(P)){
+ const i=el('input',{type:'password',value:C.keys[id]||'',oninput:()=>{C.keys[id]=i.value.trim();saveC()}});
+ $('keys').append(el('label',{},'مفتاح '+p.label+' ',p.link?el('a',{href:p.link,target:'_blank',rel:'noopener',textContent:'(هاته من هنا)'}):'',i));
+}
+$('load').onclick=async()=>{
+ $('status').textContent='بيحمّل...';const out=[];
+ for(const [id,p] of Object.entries(P)){
+  if(!C.keys[id]||!base(id))continue;
+  try{
+   const r=await fetch(base(id)+'/models',{headers:auth(id)});
+   if(!r.ok)throw new Error(r.status);
+   let l=(await r.json()).data.map(x=>x.id.replace(/^models\//,''));
+   if(id==='openrouter')l=l.filter(x=>x.endsWith(':free'));
+   models[id]=l.filter(x=>!/whisper|tts|embed|image|guard|audio|live|veo|imagen/i.test(x)).sort();
+   if(!S.contacts.some(c=>c.provider===id))S.contacts.push({id,name:p.label,provider:id,model:pick(id)});
+   out.push(p.label+' ✓');
+  }catch(e){out.push(p.label+' ✗ ('+e.message+')')}
+ }
+ $('status').textContent=out.join('  ')||'حط مفتاح الأول';save();renderSettings();render();
+};
+
+function merge(a,b){
+ const gone=[...new Set([...a.gone,...b.gone])];
+ const byId=(x,y)=>[...new Map([...x,...y].map(i=>[i.id,i])).values()].filter(i=>!gone.includes(i.id));
+ const msgs={};
+ for(const k of new Set([...Object.keys(a.msgs),...Object.keys(b.msgs)])){
+  const l=byId(a.msgs[k]||[],b.msgs[k]||[]).sort((x,y)=>x.t-y.t);if(l.length)msgs[k]=l;
+ }
+ return {...a,...b,gone,msgs,contacts:byId(a.contacts,b.contacts),groups:byId(a.groups,b.groups)};
+}
+async function push(){
+ const {error}=await sb.from('app_state').upsert({data:S,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+ $('sbStatus').textContent=error?'فشل الحفظ: '+error.message:'اتحفظ ✓';
+}
+async function connect(password){
+ if(!C.sbUrl||!C.sbKey)return;
+ try{
+  const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+  sb=createClient(C.sbUrl,C.sbKey);synced=false;
+  if(password){const {error}=await sb.auth.signInWithPassword({email:C.sbEmail,password});if(error)throw error}
+  if(!(await sb.auth.getSession()).data.session)return;
+  const {data,error}=await sb.from('app_state').select('data').maybeSingle();
+  if(error)throw error;
+  if(data)S=merge(S,data.data);
+  synced=true;ls.set('state',S);render();await push();
+ }catch(e){$('sbStatus').textContent='مشكلة: '+e.message}
+}
+$('login').onclick=()=>connect($('sbPass').value);
+render();connect();
+</script>
+</body>
+</html>
