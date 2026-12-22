@@ -77,6 +77,37 @@ pre{white-space:pre-wrap;font-family:inherit;background:var(--bg);border-radius:
 @keyframes float{50%{transform:translateY(-10px)}}
 @keyframes blink{50%{opacity:.2;transform:translateY(-3px)}}
 @media(max-width:720px){aside{width:100%}main{display:none}body.open aside{display:none}body.open main{display:flex}#back{display:block}}
+
+:root{--bg:#0d0f1e;--panel:#151829;--head:#1d2138;--soft:#2b3050;--text:#f2f3ff;--dim:#a3a8cc;--green:#3ee6a8;--mine:#4b3fbf}
+body{font-size:16px}
+main{background:radial-gradient(circle at 15% 10%,#3a2a7a66 0,transparent 45%),radial-gradient(circle at 90% 85%,#0f766e55 0,transparent 45%),radial-gradient(circle at 70% 25%,#be185d33 0,transparent 35%),var(--bg);animation:bgmove 14s ease-in-out infinite alternate;background-size:160% 160%}
+@keyframes bgmove{to{background-position:100% 100%}}
+aside{width:360px;border-color:var(--soft)}
+.brand{background-image:linear-gradient(90deg,#3ee6a8,#7cc4ff,#d8a6ff,#3ee6a8);background-size:300% 100%;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:300% 0}}
+.item{margin:6px 8px;border-radius:18px;background:#ffffff08;border:1px solid #ffffff0d}
+.item:hover{transform:translateY(-2px);background:var(--head)}.item.on{border-color:var(--green)}
+.av{box-shadow:0 0 0 2px #ffffff22}
+.item:hover .av{animation:wiggle .5s}
+@keyframes wiggle{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+.tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:none;padding:6px 8px;border-radius:14px;flex:none;min-width:54px;line-height:1.2}
+.tool i{font-style:normal;font-size:22px}.tool span{font-size:11px;color:var(--dim);white-space:nowrap}
+.tool:hover{background:var(--soft)}
+nav{display:flex;justify-content:space-around;background:var(--head);padding:6px}
+footer .primary{background:linear-gradient(135deg,#3ee6a8,#38bdf8)}footer .primary span{color:#04231c}
+.msg.me{background:linear-gradient(135deg,#5b4bd6,#3b2f9e)}
+.welcome{margin:auto;text-align:center;max-width:430px}
+.welcome>div:first-child{font-size:54px;animation:float 3s ease-in-out infinite}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.cards button{padding:14px 8px;background:var(--head);border:1px solid #ffffff14;line-height:1.7}
+#menu button{padding:11px 14px}
+details.sec{background:var(--head);border-radius:14px;padding:4px 12px;margin:8px 0}
+details.sec>summary{cursor:pointer;padding:9px 0;font-weight:700;color:var(--green)}
+details.sec .card{background:var(--bg)}
+#board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:12px auto;direction:ltr}
+#board button{aspect-ratio:1;font-size:42px}
+@media(max-width:720px){aside{width:100%}.tool{min-width:48px;padding:4px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
@@ -87,16 +118,17 @@ pre{white-space:pre-wrap;font-family:inherit;background:var(--bg);border-radius:
 </div>
 
 <aside>
- <header><div class="title"><span class="brand">شلة الـ AI</span></div><button id="newGroup">+ مجموعة</button><button class="round" id="memBtn" aria-label="الذاكرة">🧠</button><button class="round" id="openSet" aria-label="الإعدادات">⚙️</button></header>
+ <header><div class="title"><span class="brand">شلة الـ AI</span><small>أصحابك الأذكيا كلهم في مكان واحد</small></div></header>
  <div id="list"></div>
+ <nav><button class="tool" id="newGroup"><i>➕</i><span>مجموعة</span></button><button class="tool" id="gamesBtn"><i>🎮</i><span>ألعاب</span></button><button class="tool" id="memBtn"><i>🧠</i><span>الذاكرة</span></button><button class="tool" id="openSet"><i>⚙️</i><span>الإعدادات</span></button><button class="tool" id="helpBtn"><i>❓</i><span>مساعدة</span></button></nav>
 </aside>
 <main>
- <header><button class="round" id="back" aria-label="رجوع">→</button><div class="av" id="headAv" hidden></div><div class="title"><b id="title"></b><small id="sub"></small></div><button id="council">🏛️ مجلس</button><button class="round" id="more" aria-label="خيارات">⋮</button></header>
+ <header><button class="tool" id="back"><i>➡️</i><span>رجوع</span></button><div class="av" id="headAv" hidden></div><div class="title"><b id="title"></b><small id="sub"></small></div><button class="tool" id="council"><i>🏛️</i><span>مجلس</span></button><button class="tool" id="gamesTop"><i>🎮</i><span>ألعاب</span></button><button class="tool" id="more"><i>⋮</i><span>المزيد</span></button></header>
  <div id="menu" hidden><button id="go">🔁 خليهم يكملوا كلام</button><button id="groupPhoto">🖼️ صورة المجموعة</button><button id="clear">🧹 امسح الرسايل</button><button id="delGroup">🗑️ احذف المجموعة</button></div>
  <div id="msgs"></div>
  <div id="chips"></div>
  <div id="preview" hidden><img id="prevImg" alt=""><span class="title" id="prevName"></span><button id="noImg">شيلها</button></div>
- <footer id="composer"><button class="round" id="attach" aria-label="ابعت صورة أو ملف">📎</button><input type="file" id="file" accept="image/*,.pdf,.txt,.md,.csv,.json,.html,.js,.py,.css" hidden><textarea id="text" rows="1" placeholder="اكتب رسالة"></textarea><button class="round primary" id="send" aria-label="ابعت">➤</button><button class="round" id="stop" aria-label="وقف" hidden>⏹</button></footer>
+ <footer id="composer"><button class="tool" id="attach"><i>📎</i><span>ملف/صورة</span></button><input type="file" id="file" accept="image/*,.pdf,.txt,.md,.csv,.json,.html,.js,.py,.css" hidden><textarea id="text" rows="1" placeholder="اكتب رسالة..."></textarea><button class="tool primary" id="send"><i>🚀</i><span>ابعت</span></button><button class="tool" id="stop"><i>⏹️</i><span>وقف</span></button></footer>
 </main>
 
 <dialog id="groupDlg">
@@ -116,18 +148,41 @@ pre{white-space:pre-wrap;font-family:inherit;background:var(--bg);border-radius:
  <div class="row"><button class="primary close">تمام</button></div>
 </dialog>
 
+<dialog id="helpDlg">
+ <h3>❓ كل زرار بيعمل إيه</h3>
+ <pre>➕ مجموعة: تعمل جروب وتختار مين فيه
+🎮 ألعاب: تلعب معاهم
+🧠 الذاكرة: اللي كل AI فاكره، والمنبهات
+⚙️ الإعدادات: المفاتيح، الأعضاء، الشخصيات، الحساب
+🏛️ مجلس: نقاش وتصويت وقرار لسؤال مهم
+⋮ المزيد: يكملوا كلام، صورة المجموعة، مسح، حذف
+📎 ملف/صورة: تبعت صورة أو PDF
+🚀 ابعت / ⏹️ وقف
+دوس على أي رسالة علشان تعمل رياكت</pre>
+ <div class="row"><button class="primary close">فهمت</button></div>
+</dialog>
+<dialog id="gameDlg">
+ <h3>🎮 الألعاب</h3>
+ <label>هتلعب مع مين؟<select id="gWho"></select></label>
+ <div class="cards" id="gameList"></div>
+ <div id="xo" hidden><p id="xoMsg"></p><div id="board"></div><button id="xoAgain">العب تاني</button></div>
+ <div class="row"><button class="close">اقفل</button></div>
+</dialog>
 <dialog id="setDlg">
- <h3>🔑 المفاتيح</h3>
+ <h3>⚙️ الإعدادات</h3>
+ <details class="sec" open><summary>🔑 المفاتيح</summary>
  <p>بتتحفظ على جهازك بس.</p>
  <div id="keys"></div>
  <details><summary>متقدم: خدمة تانية متوافقة مع OpenAI</summary><label>رابط الـ API<input id="customBase" dir="ltr" placeholder="https://example.com/v1"></label></details>
  <p id="status"></p>
 
- <h3>👥 الأعضاء</h3>
+</details>
+ <details class="sec"><summary>👥 الأعضاء</summary>
  <button class="primary" id="cast">🎭 ضيف أعضاء المجلس</button> <button id="add">+ عضو</button>
  <div id="contacts"></div>
 
- <h3>🎭 بيرسونالتي</h3>
+</details>
+ <details class="sec"><summary>🎭 بيرسونالتي</summary>
  <select id="persoSel"></select>
  <pre id="persoView"></pre>
  <div id="persoEdit" hidden>
@@ -137,27 +192,31 @@ pre{white-space:pre-wrap;font-family:inherit;background:var(--bg);border-radius:
  </div>
  <p>علشان تدي شخصية لعضو، اختارها من القايمة اللي في كارته فوق.</p>
 
- <h3>🤫 الرسالة السرية</h3>
+</details>
+ <details class="sec"><summary>🤫 الرسالة السرية</summary>
  <textarea id="secret" rows="7"></textarea><button id="resetSecret">رجّع الأصلية</button>
 
- <h3>⚙️ عام</h3>
+</details>
+ <details class="sec"><summary>⚙️ عام</summary>
  <label><input type="checkbox" id="sound"> الأصوات</label>
  <label><input type="checkbox" id="chatter"> خليهم يعلقوا على كلام بعض بعد ما أتكلم (بيستهلك طلبات أكتر)</label>
  <label>عدد اللفات في المجموعة<input id="rounds" type="number" min="1" max="5"></label>
 
- <h3>☁️ Supabase</h3>
+</details>
+ <details class="sec"><summary>☁️ Supabase</summary>
  <label>Project URL<input id="sbUrl" dir="ltr"></label>
  <label>Publishable key<input id="sbKey" dir="ltr"></label>
  <label>الإيميل<input id="sbEmail" type="email" dir="ltr"></label>
  <label>الباسورد<input id="sbPass" type="password" dir="ltr"></label>
  <button id="login">دخول ومزامنة</button>
  <p id="sbStatus"></p>
+</details>
  <div class="row"><button class="primary close">تمام</button><button id="fullCheck">🩺 افحص كل حاجة</button></div>
 </dialog>
 
 <script>
 const P={
- gemini:{label:'Gemini',base:'https://generativelanguage.googleapis.com/v1beta/openai',link:'https://aistudio.google.com/apikey',prefer:[/^gemini-flash-latest$/,/^gemini.*flash/]},
+ gemini:{label:'Gemini',base:'https://generativelanguage.googleapis.com/v1beta/openai',link:'https://aistudio.google.com/apikey',prefer:[/^gemini-flash-latest$/,/^gemini-flash-lite-latest$/,/^gemini-[\d.]+-flash(-lite)?$/]},
  groq:{label:'Groq',base:'https://api.groq.com/openai/v1',link:'https://console.groq.com/keys',prefer:[/gpt-oss-120b/,/qwen/]},
  openrouter:{label:'OpenRouter',base:'https://openrouter.ai/api/v1',link:'https://openrouter.ai/keys',prefer:[/:free$/]},
  anthropic:{label:'Claude API (مدفوع)',base:'https://api.anthropic.com/v1',link:'https://console.anthropic.com',prefer:[/haiku/,/sonnet/]},
@@ -321,14 +380,20 @@ function renderList(){
  if(!all.length)list.append(el('div',{className:'empty'},el('div',{textContent:'👋'}),'دوس ⚙️ وحط مفتاح،',el('br'),'وبعدين ضيف أعضاء المجلس'));
  for(const c of all){
   const msgs=S.msgs[c.id]||[],last=msgs.at(-1);
-  const unread=c.id===current?0:msgs.filter(m=>!m.me&&m.t>(C.read[c.id]||0)).length;
+  const unread=c.id===current?0:msgs.filter(m=>!m.me&&m.t>(C.read[c.id]||0)&&!m.seen?.includes('انت')).length;
   const preview=typing?.chat===c.id?typing.name+' بيكتب…':last?(last.img?'📷 ':last.file?'📄 '+last.file.name+' ':'')+last.text:(c.group?c.members.map(m=>m.name).join('، '):'شات خاص');
   list.append(el('div',{className:'item'+(c.id===current?' on':''),onclick:()=>open(c.id)},
    paint(el('div',{className:'av'}),c),el('div',{className:'mid'},el('b',{textContent:c.name}),el('small',{dir:'auto',textContent:preview})),
    unread?el('span',{className:'badge',textContent:unread}):''));
  }
 }
-function open(id){current=id;target='all';picking=null;document.body.classList.add('open');render()}
+function markRead(id){
+ const list=S.msgs[id]||[];let changed=false;
+ for(const m of list)if(!m.me&&!(m.seen??=[]).includes('انت')){m.seen.push('انت');changed=true}
+ C.read[id]=Math.max(Date.now(),list.at(-1)?.t||0);saveC();if(changed)save();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&current){markRead(current);render()}});
+function open(id){current=id;markRead(id);target='all';picking=null;document.body.classList.add('open');render()}
 function react(m,who,emoji){m.reacts??={};if(m.reacts[who]===emoji)delete m.reacts[who];else m.reacts[who]=emoji;save()}
 function bubble(m){
  const box=el('div',{className:'msg'+(m.me?' me':'')+(m.id===fresh?' new':''),dir:'auto',onclick:()=>{picking=picking===m.id?null:m.id;renderChat(true)}});
@@ -346,18 +411,18 @@ function renderChat(keep){
  const c=chat(current),box=$('msgs'),chips=$('chips'),top=box.scrollTop,atEnd=box.scrollHeight-top-box.clientHeight<80;
  box.textContent='';chips.textContent='';
  for(const id of ['headAv','more','composer'])$(id).hidden=!c;
- $('council').hidden=!c?.group||!!abort;$('go').hidden=$('delGroup').hidden=$('groupPhoto').hidden=!c?.group;
+ $('council').hidden=!c?.group||!!abort;$('gamesTop').hidden=!c;$('go').hidden=$('delGroup').hidden=$('groupPhoto').hidden=!c?.group;
  $('send').hidden=!!abort;$('stop').hidden=!abort;
  $('title').textContent=c?c.name:'';
  $('sub').textContent=!c?'':typing?.chat===c.id?typing.name+' بيكتب…':c.group?c.members.map(m=>m.name).join('، '):c.members[0].model;
- if(!c){box.append(el('div',{className:'empty'},el('div',{textContent:'💬'}),'اختار شات علشان تبدأ'));return}
+ if(!c){box.append(welcome('👋','عاوز تعمل إيه؟',[['💬 افتح المجلس',()=>chat('g-council')?open('g-council'):openSettings()],['🎮 العب معاهم',openGames],['⚙️ ضيف مفتاح وأعضاء',openSettings],['❓ الزراير دي إيه',()=>$('helpDlg').showModal()]]));return}
  paint($('headAv'),c);
  const msgs=S.msgs[c.id]||[];
- if(!msgs.length&&!typing)box.append(el('div',{className:'empty'},el('div',{textContent:'✨'}),'قول أي حاجة'));
+ if(!msgs.length&&!typing)box.append(welcome('✨','ابدأ الكلام، أو دوس على واحدة:',['عرفوني على نفسكم','قولولي نكتة','اقترحوا فكرة مشروع','فزورة على السريع'].map(t=>[t,()=>{$('text').value=t;send()}])));
  let changed=false;
  for(const m of msgs){if(!m.me&&m.seen&&!m.seen.includes('انت')&&!document.hidden){m.seen.push('انت');changed=true}box.append(bubble(m))}
  if(changed)save();
- C.read[c.id]=Date.now();saveC();
+ if(!document.hidden)markRead(c.id);
  if(typing?.chat===c.id)box.append(el('div',{className:'msg'},el('b',{textContent:typing.name}),el('div',{className:'dots'},el('i'),el('i'),el('i'))));
  (errors[c.id]||[]).forEach(e=>box.append(el('div',{className:'msg err',dir:'auto'},el('p',{textContent:e}))));
  if(c.group)for(const [id,name] of [['all','الكل يرد'],...c.members.map(m=>[m.id,m.name])])
@@ -375,7 +440,9 @@ function seen(cid,mid,who){const x=(S.msgs[cid]||[]).find(x=>x.id===mid);if(x&&x
 /* ---------- الكلام مع الـ AI ---------- */
 function pick(p){const l=models[p]||[];for(const r of P[p].prefer){const f=l.filter(x=>r.test(x)).sort().reverse();if(f.length)return f[0]}return l[0]||''}
 const canSee=(p,model)=>p==='anthropic'||(p==='gemini'&&/^gemini/.test(model))||(p==='openrouter'&&eyes.has(model));
+const cooling={};
 async function call(p,model,system,text,signal,image){
+ if(cooling[p+model]>Date.now())throw new Error(`${P[p].label} (${model}) خطأ 429: الحصة المجانية خلصت مؤقتاً`);
  const claude=p==='anthropic';
  const content=!image?text:claude?[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:image.split(',')[1]}},{type:'text',text}]
   :[{type:'text',text},{type:'image_url',image_url:{url:image}}];
@@ -383,6 +450,7 @@ async function call(p,model,system,text,signal,image){
   headers:{'Content-Type':'application/json',...auth(p)},
   body:JSON.stringify(claude?{model,max_tokens:2000,system,messages:[{role:'user',content}]}
    :{model,messages:[{role:'system',content:system},{role:'user',content}]})});
+ if(r.status===429){cooling[p+model]=Date.now()+60000;throw new Error(`${P[p].label} (${model}) خطأ 429: الحصة المجانية خلصت مؤقتاً. استنى شوية أو استخدم مفتاح تاني`)}
  if(!r.ok)throw new Error(`${P[p].label} (${model}) خطأ ${r.status}: ${(await r.text()).slice(0,250)}`);
  const j=await r.json();
  const t=claude?j.content?.filter(b=>b.type==='text').map(b=>b.text).join(''):j.choices?.[0]?.message?.content;
@@ -550,7 +618,8 @@ function merge(a,b){
  const byId=(x=[],y=[])=>[...new Map([...x,...y].map(i=>[i.id,i])).values()].filter(i=>!gone.includes(i.id));
  const msgs={};
  for(const k of new Set([...Object.keys(a.msgs),...Object.keys(b.msgs||{})])){
-  const l=byId(a.msgs[k],b.msgs?.[k]).sort((x,y)=>x.t-y.t);if(l.length)msgs[k]=l;
+  const local=new Map((a.msgs[k]||[]).map(m=>[m.id,m]));
+  const l=byId(a.msgs[k],b.msgs?.[k]).map(m=>({...m,seen:[...new Set([...(local.get(m.id)?.seen||[]),...(m.seen||[])])]})).sort((x,y)=>x.t-y.t);if(l.length)msgs[k]=l;
  }
  return {...a,...b,gone,msgs,contacts:byId(a.contacts,b.contacts),groups:byId(a.groups,b.groups),custom:byId(a.custom,b.custom),mem:byId(a.mem,b.mem),reminders:byId(a.reminders,b.reminders)};
 }
@@ -585,7 +654,10 @@ async function loadProvider(p){
  if(p==='openrouter')data.filter(x=>x.architecture?.input_modalities?.includes('image')).forEach(x=>eyes.add(x.id));
  let l=data.map(x=>x.id.replace(/^models\//,''));
  if(p==='openrouter')l=l.filter(x=>x.endsWith(':free'));
- models[p]=l.filter(x=>!/whisper|tts|embed|image|guard|audio|live|veo|imagen|orpheus/i.test(x)).sort();
+ models[p]=l.filter(x=>!/whisper|tts|embed|image|guard|audio|live|veo|imagen|orpheus|omni|robotics|computer|lyria|banana/i.test(x)).sort();
+ let fixed=false;
+ for(const c of S.contacts)if(c.provider===p&&pick(p)&&!models[p].includes(c.model)){c.model=pick(p);fixed=true}
+ if(fixed)save();
 }
 let checking=false;
 async function boot(){
@@ -620,9 +692,12 @@ async function boot(){
  });
  test('شوف الصور (تجربة حقيقية)',async()=>{
   if(!viewers().length)return warn('مفيش موديل بيشوف صور. مفتاح Gemini بيحلها');
+  if(C.visionOk===new Date().toDateString())return;
   const cv=el('canvas',{width:64,height:64}),x=cv.getContext('2d');x.fillStyle='#e11';x.fillRect(0,0,64,64);
   const r=await describe({},cv.toDataURL('image/jpeg'),AbortSignal.timeout(25000));
+  if(r.err?.includes('429'))return warn('الحصة المجانية للصور خلصت مؤقتاً. جرب بعدين');
   if(r.err)throw new Error(r.err);
+  C.visionOk=new Date().toDateString();saveC();
  });
  let done=0;
  for(const [name,fn] of tests){
@@ -713,6 +788,58 @@ $('login').onclick=async()=>{
  $('sbStatus').textContent='بيدخل...';
  try{if(!await connect($('sbPass').value))$('sbStatus').textContent='اكتب الإيميل والباسورد'}catch(e){$('sbStatus').textContent='مشكلة: '+e.message}
 };
+
+/* ---------- الألعاب ---------- */
+function welcome(icon,title,buttons){
+ return el('div',{className:'welcome'},el('div',{textContent:icon}),el('h3',{textContent:title}),el('div',{className:'cards'},...buttons.map(([t,f])=>el('button',{textContent:t,onclick:f}))));
+}
+const GAMES=[
+ ['❌⭕ إكس أو','xo'],
+ ['🧩 فوازير','يلا نلعب فوازير. اسألني فزورة واحدة كل مرة ومتقولش الحل غير لما أجاوب، وعدّ النقط.'],
+ ['🕵️ ٢٠ سؤال','يلا نلعب ٢٠ سؤال. اختار حاجة في سرك واكتبها لنفسك بـ [remember: ...]، وأنا هسأل أسئلة إجابتها آه أو لأ.'],
+ ['📖 كمل القصة','يلا نألف قصة سوا. ابدأ بجملتين، وكل واحد يزود سطرين بالدور.'],
+ ['✅ صح ولا غلط','يلا نلعب صح ولا غلط. قول معلومة واحدة وأنا أخمن، وبعدين قولي الإجابة وعدّ النقط.']
+];
+function openGames(){
+ if(!S.contacts.length){alert('ضيف أعضاء من الإعدادات الأول');return}
+ const c=chat(current),first=c&&!c.group?c.members[0].id:S.contacts[0].id;
+ $('gWho').textContent='';$('gWho').append(...S.contacts.map(m=>new Option(m.name,m.id,false,m.id===first)));
+ $('xo').hidden=true;$('gameDlg').showModal();
+}
+for(const [label,prompt] of GAMES)$('gameList').append(el('button',{textContent:label,onclick:()=>{
+ if(prompt==='xo'){$('xo').hidden=false;newXO();return}
+ if(abort){alert('استنى لما يخلصوا كلام');return}
+ $('gameDlg').close();open('p-'+$('gWho').value);$('text').value=prompt;send();
+}}));
+let board=[],over=false,thinking=false,round=0;
+const winner=b=>[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].map(([x,y,z])=>b[x]&&b[x]===b[y]&&b[x]===b[z]?b[x]:'').find(Boolean)||'';
+function drawXO(msg){
+ $('xoMsg').textContent=msg;$('board').textContent='';
+ board.forEach((v,i)=>$('board').append(el('button',{textContent:v==='X'?'❌':v==='O'?'⭕':'',ariaLabel:'خانة '+(i+1),onclick:()=>moveXO(i)})));
+}
+function newXO(){round++;board=Array(9).fill('');over=thinking=false;drawXO('انت ❌، ابدأ')}
+function finish(name){
+ const w=winner(board);if(!w&&board.includes(''))return false;
+ over=true;drawXO(w==='X'?'🎉 كسبت!':w==='O'?`${name} كسب 😎`:'تعادل 🤝');beep(true);return true;
+}
+async function moveXO(i){
+ if(over||thinking||board[i])return;
+ const m=contact($('gWho').value),mine=round;board[i]='X';if(finish(m.name))return;
+ thinking=true;drawXO(m.name+' بيفكر...');
+ const free=board.map((v,i)=>v?0:i+1).filter(Boolean);let n,talk='';
+ try{
+  const t=await call(m.provider,m.model,`انت ${m.name} وبتلعب إكس أو ضد المستخدم. انت O. رد بسطر فيه رقم الخانة وبعده تعليق قصير بهزار.`,
+   `اللوحة (الأرقام خانات فاضية): ${board.map((v,i)=>v||i+1).join(' ')}\nكل 3 أرقام صف. الخانات المتاحة: ${free.join(', ')}`,AbortSignal.timeout(20000));
+  n=free.find(x=>x===+t.match(/\d/)?.[0]);talk=t.replace(/^[\s\S]*?\d[\s.\-:،]*/,'').slice(0,120);
+ }catch{talk='(النت أو الحصة وقعت، فلعبت أي خانة)'}
+ if(mine!==round)return;
+ board[(n??free[Math.floor(Math.random()*free.length)])-1]='O';thinking=false;
+ if(!finish(m.name))drawXO(`${m.name}: ${talk||'دورك'}`);
+}
+$('xoAgain').onclick=newXO;
+$('gWho').onchange=()=>{if(!$('xo').hidden)newXO()};
+$('gamesBtn').onclick=$('gamesTop').onclick=openGames;
+$('helpBtn').onclick=()=>$('helpDlg').showModal();
 
 /* ---------- الأزرار ---------- */
 function forget(cid){
