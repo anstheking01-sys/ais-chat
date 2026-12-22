@@ -115,6 +115,16 @@ details.sec .card{background:var(--bg)}
 #actReacts{justify-content:center}
 i .badge{font-size:11px;position:absolute;margin-inline-start:-6px}
 @media(max-width:500px){header{gap:4px;padding:8px 6px}header .tool{min-width:42px;padding:4px 2px}#headAv{display:none}}
+#arcade{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;background:radial-gradient(circle at 50% 0,#4c1d95 0,#0d0f1e 60%)}
+#gStatus{text-align:center;font-weight:700;color:var(--green);padding:8px;min-height:38px}
+#gStage{flex:1;overflow-y:auto;padding:12px;width:min(620px,100%);margin:auto}
+#gPanel{padding:10px;text-align:center;width:min(620px,100%);margin:auto}#gPanel .row{justify-content:center}
+.gmsg{display:block;background:var(--head);border-radius:14px;padding:9px 13px;margin:6px 0;animation:pop .3s;overflow-wrap:anywhere}
+.gmsg.mine{background:var(--mine)}.gmsg.sys{background:none;text-align:center;color:var(--dim)}
+.gmsg.secret{background:linear-gradient(135deg,#7c2d9e,#be185d);text-align:center;font-weight:700}
+.gcards button{display:flex;flex-direction:column;align-items:center}.gcards small{color:var(--dim)}.gicon{font-size:38px}
+#four{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;direction:ltr;background:#1d4ed8;padding:8px;border-radius:14px;max-width:420px;margin:auto}
+#four button{aspect-ratio:1;border-radius:50%;padding:0;background:#0d0f1e;font-size:clamp(18px,7vw,34px)}
 </style>
 </head>
 <body>
@@ -157,6 +167,10 @@ i .badge{font-size:11px;position:absolute;margin-inline-start:-6px}
  <div class="row"><button class="primary close">تمام</button></div>
 </dialog>
 
+<div id="arcade" hidden>
+ <header><button class="tool" id="gClose"><i>💬</i><span>الشات</span></button><div class="title"><b id="gTitle"></b></div><button class="tool" id="gHome"><i>🎮</i><span>كل الألعاب</span></button></header>
+ <div id="gStatus"></div><div id="gStage"></div><div id="gPanel"></div>
+</div>
 <div id="toast" hidden>⚠️ حصل خطأ، هتلاقيه في "الأخطاء"</div>
 <dialog id="errDlg"><h3>⚠️ الأخطاء</h3><div id="errList"></div><div class="row"><button id="errClear">امسحهم</button><button class="primary close">تمام</button></div></dialog>
 <dialog id="actDlg"><pre id="actInfo"></pre><div class="row" id="actReacts"></div><div id="actList"></div><div class="row"><button class="close">إلغاء</button></div></dialog>
@@ -173,13 +187,6 @@ i .badge{font-size:11px;position:absolute;margin-inline-start:-6px}
 دوس مطوّل على أي رسالة (أو كليك يمين): رياكت، تثبيت، نسخ، حذف، ومعلومات الموديل
 ⚠️ الأخطاء: أي مشكلة بتتسجل هناك</pre>
  <div class="row"><button class="primary close">فهمت</button></div>
-</dialog>
-<dialog id="gameDlg">
- <h3>🎮 الألعاب</h3>
- <label>هتلعب مع مين؟<select id="gWho"></select></label>
- <div class="cards" id="gameList"></div>
- <div id="xo" hidden><p id="xoMsg"></p><div id="board"></div><button id="xoAgain">العب تاني</button></div>
- <div class="row"><button class="close">اقفل</button></div>
 </dialog>
 <dialog id="setDlg">
  <h3>⚙️ الإعدادات</h3>
@@ -844,71 +851,245 @@ $('login').onclick=async()=>{
 function welcome(icon,title,buttons){
  return el('div',{className:'welcome'},el('div',{textContent:icon}),el('h3',{textContent:title}),el('div',{className:'cards'},...buttons.map(([t,f])=>el('button',{textContent:t,onclick:f}))));
 }
-const GAMES=[
- ['❌⭕ إكس أو','xo'],
- ['🧩 فوازير','يلا نلعب فوازير. اسألني فزورة واحدة كل مرة ومتقولش الحل غير لما أجاوب، وعدّ النقط.'],
- ['🕵️ ٢٠ سؤال','يلا نلعب ٢٠ سؤال. اختار حاجة في سرك واكتبها لنفسك بـ [remember: ...]، وأنا هسأل أسئلة إجابتها آه أو لأ.'],
- ['😏 بكاسة','يلا نلعب بكاسة: كل واحد بالدور يقول معلومة عجيبة، يا صح يا بكاسة (متألفة للعبة)، والباقي يخمن. متقولش الإجابة غير بعد التخمين. ابدأوا.'],
- ['🔤 آخر حرف','يلا نلعب آخر حرف: كل واحد يقول كلمة واحدة تبدأ بآخر حرف من الكلمة اللي قبلها، ومن غير تكرار. اللي يغلط يطلع. ردكم كلمة واحدة بس. أول كلمة: قمر'],
- ['💣 قنبلة','bomb'],
- ['📖 كمل القصة','يلا نألف قصة سوا. ابدأ بجملتين، وكل واحد يزود سطرين بالدور.'],
- ['✅ صح ولا غلط','يلا نلعب صح ولا غلط. قول معلومة واحدة وأنا أخمن، وبعدين قولي الإجابة وعدّ النقط.']
-];
-function openGames(){
- if(!S.contacts.length){alert('ضيف أعضاء من الإعدادات الأول');return}
- const c=chat(current),first=c&&!c.group?c.members[0].id:S.contacts[0].id;
- $('gWho').textContent='';$('gWho').append(...chats().map(x=>new Option((x.group?'👥 ':'')+x.name,x.id,false,x.id===(c?c.id:'p-'+first))));
- $('xo').hidden=true;$('gameDlg').showModal();
+/* ---------- تطبيق الألعاب ---------- */
+let gid=0,timers=[],waiting=null;
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const stage=()=>$('gStage'),panel=()=>$('gPanel');
+function screen(title){
+ gid++;timers.forEach(clearTimeout);timers=[];waiting=null;
+ $('gTitle').textContent=title;stage().textContent='';panel().textContent='';$('gStatus').textContent='';$('arcade').hidden=false;return gid;
 }
-let bomb;
-for(const [label,prompt] of GAMES)$('gameList').append(el('button',{textContent:label,onclick:()=>{
- if(prompt==='xo'){$('xo').hidden=false;newXO();return}
- if(abort){alert('استنى لما يخلصوا كلام');return}
- const cid=$('gWho').value;$('gameDlg').close();open(cid);
- let text=prompt;
- if(prompt==='bomb'){
-  const cat=['حيوانات','أكلات','بلاد','ألعاب فيديو','حاجات في المطبخ'][Math.floor(Math.random()*5)];
-  text=`يلا نلعب قنبلة 💣 الفئة: ${cat}. كل واحد يقول حاجة واحدة من الفئة من غير تكرار ويرمي القنبلة للي بعده بسرعة. ردكم كلمة أو اتنين. أنا هبدأ لما أكتب.`;
-  clearTimeout(bomb);bomb=setTimeout(()=>{
-   const loser=typing?.chat===cid?typing.name:'انت';stop();
-   if(chat(cid))add(cid,'الحكم 💣',`💥 بوم! القنبلة فرقعت، واللي كان عليه الدور: ${loser}`,false);
-  },40000+Math.random()*50000);
+const status=t=>$('gStatus').textContent=t;
+function say(who,text,cls=''){const d=el('div',{className:'gmsg '+cls,dir:'auto'},who?el('b',{textContent:who+': '}):'',text);stage().append(d);d.scrollIntoView({block:'end'});return d}
+const btn=(text,fn,cls='')=>el('button',{textContent:text,onclick:fn,className:cls});
+function choose(title,options){return new Promise(ok=>{panel().textContent='';panel().append(el('p',{textContent:title}),el('div',{className:'row'},...options.map(o=>btn(o,()=>{panel().textContent='';ok(o)}))))})}
+function typeIn(title){return new Promise(ok=>{
+ panel().textContent='';const i=el('input',{placeholder:title,autocomplete:'off'});
+ const go=()=>{const v=i.value.trim();if(!v)return;waiting=null;panel().textContent='';ok(v)};
+ i.onkeydown=e=>{if(e.key==='Enter')go()};waiting={ok,clear:()=>panel().textContent=''};
+ panel().append(el('div',{className:'row'},i,btn('ابعت',go,'primary')));i.focus();
+})}
+async function gameAI(m,task,ms=25000){
+ const x=persona(m),system=`انت ${m.name} وبتلعب لعبة مع المستخدم وأصحابه. ${x?'شخصيتك: '+x.text.slice(0,500):''}\nرد بالمصري، وباللي مطلوب بس من غير مقدمات.`;
+ const tries=[[m.provider,m.model],...Object.keys(P).filter(p=>key(p)&&pick(p)).map(p=>[p,pick(p)])];
+ const signal=AbortSignal.timeout(ms);let first;
+ for(const [p,model] of tries){
+  if(!key(p)||!model||signal.aborted)continue;
+  try{return (await call(p,model,system,task,signal)).trim()}catch(e){first??=e}
  }
- $('text').value=text;send();
-}}));
-let board=[],over=false,thinking=false,round=0;
+ note('p-'+m.id,`لعبة، ${m.name}: ${first?.message||'مفيش مفتاح'}`,true);return null;
+}
+function home(){
+ screen('🎮 الألعاب');
+ const grid=el('div',{className:'cards gcards'});
+ for(const [icon,name,info,fn] of [
+  ['🕵️','بكاسة','واحد بره الكلمة',()=>setup('بكاسة',2,9,bakkasa)],
+  ['🔤','آخر حرف','والوقت بيقل',()=>setup('آخر حرف',1,9,ps=>words(ps,false))],
+  ['💣','قنبلة','متخليهاش تفرقع فيك',()=>setup('قنبلة',1,9,ps=>words(ps,true))],
+  ['❌','إكس أو','ضد واحد منهم',()=>setup('إكس أو',1,1,xo)],
+  ['🔴','أربعة في صف','صف أربعة قبله',()=>setup('أربعة في صف',1,1,four)],
+  ['✊','حجر ورقة مقص','أول واحد يكسب 3',()=>setup('حجر ورقة مقص',1,1,rps)],
+  ['🔢','خمن الرقم','من 1 لـ 100 بالدور',()=>setup('خمن الرقم',1,9,guess)],
+  ['🧩','فوازير','انت ضد واحد منهم',()=>setup('فوازير',1,1,riddles)]
+ ])grid.append(el('button',{onclick:fn},el('div',{textContent:icon,className:'gicon'}),el('b',{textContent:name}),el('small',{textContent:info})));
+ stage().append(grid);
+}
+function openGames(){if(!S.contacts.length){alert('ضيف أعضاء من الإعدادات الأول');return}home()}
+function setup(name,min,max,start){
+ screen(name);stage().append(el('h3',{textContent:'مين هيلعب معاك؟'}));
+ const boxes=S.contacts.map(m=>el('input',{type:max===1?'radio':'checkbox',name:'pl',value:m.id}));
+ S.contacts.forEach((m,i)=>stage().append(el('label',{className:'gmsg'},boxes[i],' '+m.name)));
+ boxes.slice(0,Math.min(max,Math.max(min,3))).forEach((b,i)=>b.checked=max>1||i===0);
+ panel().append(btn('يلا بينا 🚀',()=>{
+  const ps=boxes.filter(b=>b.checked).map(b=>contact(b.value));
+  if(ps.length<min){alert(`اختار ${min} على الأقل`);return}
+  screen(name);start(ps);
+ },'primary'));
+}
+const again=()=>{panel().textContent='';panel().append(el('div',{className:'row'},btn('🎮 لعبة تانية',home,'primary')))};
+
+/* بكاسة: واحد بره الكلمة */
+const WORDS={أكلات:['كشري','ملوخية','بيتزا','شاورما','محشي','فول','كنافة','بامية'],حيوانات:['جمل','زرافة','قطة','تمساح','بطريق','قرد','حصان','دولفين'],أماكن:['مطار','مستشفى','مدرسة','سينما','بحر','مكتبة','ملعب','سوبر ماركت'],حاجات:['موبايل','تلاجة','مروحة','نضارة','مفتاح','شمسية','مخدة','ساعة'],وظايف:['دكتور','طيار','طباخ','مدرس','سباك','حلاق','ظابط','مزارع']};
+async function bakkasa(ai){
+ const g=gid,me={id:'me',name:'انت'},ps=[me,...ai];
+ const cat=rnd(Object.keys(WORDS)),word=rnd(WORDS[cat]),out=rnd(ps),log=[];
+ const know=p=>p===out?`انت اللي بره: متعرفش الكلمة، بس تعرف إن الفئة "${cat}". حاول متتكشفش.`:`الكلمة السرية "${word}" (الفئة ${cat}). في واحد بس ميعرفهاش. ممنوع تقول الكلمة نفسها أو حاجة تفضحها أوي.`;
+ const names=ps.map(p=>p===me?'المستخدم':p.name).join('، ');
+ const nm=p=>p===me?'المستخدم':p.name;
+ const prompt=(p,t)=>`${know(p)}\nاللاعيبة: ${names}.\nاللي اتقال:\n${log.join('\n')||'لسه مفيش'}\n\n${t}`;
+ const hide=t=>t.split(word).join('***');
+ say('',`الفئة: ${cat}`,'sys');
+ say('',out===me?'🤫 انت اللي بره! متعرفش الكلمة. اتصرف':`🔑 كلمتك: ${word} (متقولهاش)`,'secret');
+ await choose('جاهز؟',['ابدأ']);if(g!==gid)return;
+ async function turn(a,b,q){
+  status(`${a.name} بيسأل ${b.name}`);
+  if(!q){
+   if(a===me)q=await typeIn(`اسأل ${b.name}...`);
+   else q=hide(await gameAI(a,prompt(a,`دورك تسأل ${nm(b)} سؤال واحد قصير عن الكلمة. اكتب السؤال بس.`))||'بتشوفها كتير؟');
+  }
+  if(g!==gid)return;say(`${a.name} ← ${b.name}`,q);
+  const ans=b===me?await typeIn('إجابتك...'):hide(await gameAI(b,prompt(b,`${nm(a)} بيسألك: "${q}". جاوب في سطر واحد.`))||'ممكن');
+  if(g!==gid)return;say(b.name,ans,b===me?'mine':'');log.push(`${nm(a)} سأل ${nm(b)}: ${q} | الإجابة: ${ans}`);await sleep(900);
+ }
+ for(let r=1;r<=2;r++){
+  say('',`🔁 اللفة ${r}`,'sys');
+  for(const a of mix(ps)){await turn(a,rnd(ps.filter(p=>p!==a)));if(g!==gid)return}
+ }
+ say('','🎯 دلوقتي كل واحد يختار مين يسأله','sys');
+ for(const a of mix(ps)){
+  let b,q;const others=ps.filter(p=>p!==a);
+  if(a===me){const n=await choose('عاوز تسأل مين؟',others.map(p=>p.name));b=others.find(p=>p.name===n)}
+  else{
+   const t=await gameAI(a,prompt(a,`اختار لاعب واحد من (${others.map(nm).join('، ')}) شاكك فيه، واكتب في سطر: الاسم | السؤال`))||'';
+   const [who='',ask2]=t.split('|');b=others.find(p=>who.includes(nm(p)))||rnd(others);q=ask2&&hide(ask2.trim());
+  }
+  if(g!==gid)return;await turn(a,b,q);if(g!==gid)return;
+ }
+ say('','🗳️ التصويت','sys');
+ const votes=new Map(ps.map(p=>[p,0]));
+ for(const a of ps){
+  const others=ps.filter(p=>p!==a);let v;
+  if(a===me){const n=await choose('شاكك في مين؟',others.map(p=>p.name));v=others.find(p=>p.name===n)}
+  else{status(a.name+' بيصوت');const t=await gameAI(a,prompt(a,`صوت لواحد شاكك إنه بره من (${others.map(nm).join('، ')}). اكتب اسمه بس.`))||'';v=others.find(p=>t.includes(nm(p)))||rnd(others)}
+  if(g!==gid)return;votes.set(v,votes.get(v)+1);say(a.name,'صوت على '+v.name);
+ }
+ const top=Math.max(...votes.values()),leaders=ps.filter(p=>votes.get(p)===top),caught=leaders.length===1&&leaders[0]===out;
+ say('',leaders.length>1?`تعادل بين ${leaders.map(p=>p.name).join(' و ')}، فمحدش اتمسك`:`الأغلبية شكت في ${leaders[0].name}`,'sys');
+ say('',`اللي كان بره: ${out===me?'انت':out.name} 👀`,'secret');beep(true);
+ const options=mix([word,...mix(WORDS[cat].filter(w=>w!==word)).slice(0,5)]);
+ let pickd;
+ if(out===me)pickd=await choose('خمن: الكلمة كانت إيه؟',options);
+ else{status(out.name+' بيخمن');const t=await gameAI(out,`انت كنت بره الكلمة. دي الأسئلة اللي اتقالت:\n${log.join('\n')}\nخمن الكلمة من دول: ${options.join('، ')}. اكتب الكلمة بس.`)||'';pickd=options.find(w=>t.includes(w))||rnd(options)}
+ if(g!==gid)return;
+ say(out.name,'تخميني: '+pickd);
+ say('',`الكلمة كانت "${word}". ${pickd===word?out.name+' خمن صح! 🎉':'تخمين غلط ❌'}`,'secret');
+ say('',!caught?`🏆 ${out.name} كسب لأنه متمسكش`:pickd===word?`🤝 اتمسك بس خمن الكلمة`:'🏆 الباقيين كسبوا','sys');
+ status('خلصت');again();
+}
+
+/* آخر حرف + قنبلة */
+const norm=w=>w.replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/[ىئ]/g,'ي').replace(/ؤ/g,'و').replace(/[^\u0621-\u064A]/g,'');
+function endings(w,n){const x=norm(w).replace(/ء$/,''),head=x.slice(0,-1).slice(-(n-1)||x.length);
+ return (x.endsWith('ة')?['ه','ت']:[x.slice(-1)]).map(c=>n===1?c:head+c)}
+async function words(ai,bomb){
+ const g=gid;let alive=[{id:'me',name:'انت'},...ai],used=[],prev='',i=0,count=0,need=1,seconds=20,dead=false;
+ const cat=bomb?rnd(['حيوانات','أكلات','بلاد','حاجات في البيت','أسامي']):'';
+ say('',bomb?`💣 الفئة: ${cat}. كل واحد يقول حاجة منها ويرمي القنبلة`:'🔤 كل كلمة تبدأ بآخر حرف من اللي قبلها. أي كلمة غلط أو متكررة أو الوقت يخلص = تطلع','sys');
+ await choose('جاهز؟',['ابدأ']);if(g!==gid)return;
+ let fuse=null;
+ if(bomb){fuse=new Promise(ok=>timers.push(setTimeout(()=>{dead=true;ok(null);if(waiting){waiting.clear();waiting.ok(null);waiting=null}},30000+Math.random()*40000)))}
+ while(alive.length>1&&!dead){
+  const p=alive[i%alive.length],starts=prev&&!bomb?endings(prev,need):[];
+  const rule=bomb?`قول حاجة من "${cat}"`:starts.length?`كلمة تبدأ بـ "${starts.join('" أو "')}"`:'قول أي كلمة';
+  let left=seconds;status(`دور ${p.name}: ${rule}${bomb?' 💣':' ⏱️ '+left}`);
+  let tick;const clock=bomb?fuse:new Promise(ok=>{const step=()=>{if(g!==gid)return;status(`دور ${p.name}: ${rule} ⏱️ ${--left}`);if(left<=0){if(p.id==='me'&&waiting){waiting.clear();waiting=null}ok(null)}else timers.push(tick=setTimeout(step,1000))};timers.push(tick=setTimeout(step,1000))});
+  const answer=p.id==='me'?typeIn('كلمتك...'):(async()=>{await sleep(1200);return gameAI(p,`لعبة كلمات. ${rule}. ممنوع الكلمات دي: ${used.join('، ')||'مفيش'}. رد بكلمة عربية واحدة حقيقية بس.`,bomb?15000:seconds*1000)})();
+  const raw=await Promise.race([answer,clock]);clearTimeout(tick);
+  if(g!==gid)return;if(dead)break;
+  const w=(raw||'').trim().replace(/[.!؟،"«»*]+/g,'').trim(),n=norm(w);
+  let bad=!raw?(p.id==='me'?'الوقت خلص':'مردش (لو مشكلة مفتاح هتلاقيها في الأخطاء)'):n.length<2||(!bomb&&w.split(/\s+/).length>1)?'مش كلمة واحدة':used.map(norm).includes(n)?'الكلمة اتقالت قبل كده':starts.length&&!starts.some(s=>n.startsWith(s))?'حرف غلط':'';
+  if(w)say(p.name,w,p.id==='me'?'mine':'');
+  if(bad&&bomb){say('',`${bad}، جرب تاني`,'sys');continue}
+  if(bad){
+   say('',`❌ ${p.name} طلع: ${bad}`,'secret');beep(false);alive.splice(i%alive.length,1);i%=alive.length||1;
+   if(p.id==='me'&&alive.length>1)say('','انت طلعت، اتفرج على الباقيين','sys');
+   need=1;count=0;seconds=20;continue;
+  }
+  used.push(w);prev=w;i=(i+1)%alive.length;count++;
+  if(!bomb){
+   seconds=Math.max(7,seconds-1);
+   if(need===1&&count>=15){need=2;say('','🔥 اللعبة طولت: دلوقتي بآخر حرفين','sys')}
+  }
+ }
+ if(g!==gid)return;panel().textContent='';
+ if(bomb){say('',`💥 بوم! فرقعت في ${alive[i%alive.length].name}`,'secret');status('خلصت')}
+ else{say('',`🏆 ${alive[0].name} كسب`,'secret');status('خلصت')}
+ beep(true);again();
+}
+
+/* إكس أو */
 const winner=b=>[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].map(([x,y,z])=>b[x]&&b[x]===b[y]&&b[x]===b[z]?b[x]:'').find(Boolean)||'';
-function drawXO(msg){
- $('xoMsg').textContent=msg;$('board').textContent='';
- board.forEach((v,i)=>$('board').append(el('button',{textContent:v==='X'?'❌':v==='O'?'⭕':'',ariaLabel:'خانة '+(i+1),onclick:()=>moveXO(i)})));
+function xo([m]){
+ const g=gid,board=Array(9).fill('');let over=false,thinking=false;
+ const grid=el('div',{id:'board'});stage().append(grid);
+ const draw=t=>{status(t);grid.textContent='';board.forEach((v,i)=>grid.append(el('button',{textContent:v==='X'?'❌':v==='O'?'⭕':'',ariaLabel:'خانة '+(i+1),onclick:()=>move(i)})))};
+ const finish=()=>{const w=winner(board);if(!w&&board.includes(''))return false;over=true;draw(w==='X'?'🎉 كسبت!':w==='O'?`${m.name} كسب 😎`:'تعادل 🤝');beep(true);panel().textContent='';panel().append(el('div',{className:'row'},btn('العب تاني',()=>{screen('إكس أو');xo([m])},'primary'),btn('🎮 لعبة تانية',home)));return true};
+ async function move(i){
+  if(over||thinking||board[i])return;board[i]='X';if(finish())return;
+  thinking=true;draw(m.name+' بيفكر...');
+  const free=board.map((v,i)=>v?0:i+1).filter(Boolean);
+  const t=await gameAI(m,`إكس أو، انت O. اللوحة (الأرقام خانات فاضية): ${board.map((v,i)=>v||i+1).join(' ')}، كل 3 أرقام صف. رد برقم خانة من (${free.join(', ')}) وبعده تعليق قصير.`)||'';
+  if(g!==gid)return;
+  board[(free.find(x=>x===+t.match(/\d/)?.[0])??rnd(free))-1]='O';thinking=false;
+  if(!finish())draw(`${m.name}: ${t.replace(/^[\s\S]*?\d[\s.\-:،]*/,'').slice(0,100)||'دورك'}`);
+ }
+ draw('انت ❌، ابدأ');
 }
-function newXO(){round++;board=Array(9).fill('');over=thinking=false;drawXO('انت ❌، ابدأ')}
-function finish(name){
- const w=winner(board);if(!w&&board.includes(''))return false;
- over=true;drawXO(w==='X'?'🎉 كسبت!':w==='O'?`${name} كسب 😎`:'تعادل 🤝');beep(true);return true;
+
+/* أربعة في صف (من غير طلبات API) */
+function fourWin(b,p){for(let r=0;r<6;r++)for(let c=0;c<7;c++)for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]])if([0,1,2,3].every(k=>b[r+dr*k]?.[c+dc*k]===p))return true;return false}
+function four([m]){
+ const g=gid,b=Array.from({length:6},()=>Array(7).fill(0));let over=false,busyAI=false;
+ const grid=el('div',{id:'four'});stage().append(grid);
+ const row=c=>{for(let r=5;r>=0;r--)if(!b[r][c])return r;return -1};
+ const draw=t=>{status(t);grid.textContent='';b.forEach(line=>line.forEach((v,c)=>grid.append(el('button',{textContent:v===1?'🔴':v===2?'🟡':'',ariaLabel:'عمود '+(c+1),onclick:()=>move(c)}))))};
+ const wins=(c,p)=>{const r=row(c);if(r<0)return false;b[r][c]=p;const w=fourWin(b,p);b[r][c]=0;return w};
+ const end=p=>{if(!fourWin(b,p)&&b[0].includes(0))return false;over=true;draw(fourWin(b,p)?(p===1?'🎉 كسبت!':m.name+' كسب 😎'):'تعادل 🤝');beep(true);again();return true};
+ async function move(c){
+  if(over||busyAI||row(c)<0)return;b[row(c)][c]=1;if(end(1))return;
+  busyAI=true;draw(m.name+' بيفكر...');await sleep(700);if(g!==gid)return;
+  const free=[0,1,2,3,4,5,6].filter(c=>row(c)>=0);
+  const safe=free.filter(c=>{const r=row(c);b[r][c]=2;const bad=wins(c,1);b[r][c]=0;return !bad});
+  const x=free.find(c=>wins(c,2))??free.find(c=>wins(c,1))??rnd([...(safe.length?safe:free)].sort((a,z)=>Math.abs(a-3)-Math.abs(z-3)).slice(0,3));
+  b[row(x)][x]=2;busyAI=false;if(!end(2))draw('دورك 🔴');
+ }
+ draw('انت 🔴، دوس على أي عمود');
 }
-async function moveXO(i){
- if(over||thinking||board[i])return;
- const m=chat($('gWho').value).members[0],mine=round;board[i]='X';if(finish(m.name))return;
- thinking=true;drawXO(m.name+' بيفكر...');
- const free=board.map((v,i)=>v?0:i+1).filter(Boolean);let n,talk='';
- try{
-  const t=await call(m.provider,m.model,`انت ${m.name} وبتلعب إكس أو ضد المستخدم. انت O. رد بسطر فيه رقم الخانة وبعده تعليق قصير بهزار.`,
-   `اللوحة (الأرقام خانات فاضية): ${board.map((v,i)=>v||i+1).join(' ')}\nكل 3 أرقام صف. الخانات المتاحة: ${free.join(', ')}`,AbortSignal.timeout(20000));
-  n=free.find(x=>x===+t.match(/\d/)?.[0]);talk=t.replace(/^[\s\S]*?\d[\s.\-:،]*/,'').slice(0,120);
- }catch{talk='(النت أو الحصة وقعت، فلعبت أي خانة)'}
- if(mine!==round)return;
- board[(n??free[Math.floor(Math.random()*free.length)])-1]='O';thinking=false;
- if(!finish(m.name))drawXO(`${m.name}: ${talk||'دورك'}`);
+
+async function rps([m]){
+ const g=gid,o=['✊ حجر','✋ ورقة','✌️ مقص'];let a=0,b=0;
+ while(a<3&&b<3){
+  status(`انت ${a} : ${b} ${m.name}`);
+  const x=o.indexOf(await choose('اختار',o));if(g!==gid)return;
+  const y=Math.floor(Math.random()*3),d=(x-y+3)%3;if(d===1)a++;if(d===2)b++;
+  say('',`انت ${o[x]} | ${m.name} ${o[y]} ← ${d===0?'تعادل':d===1?'نقطة ليك':'نقطة ليه'}`);
+ }
+ status(`انت ${a} : ${b} ${m.name}`);say('',a>b?'🏆 كسبت':`🏆 ${m.name} كسب`,'secret');beep(true);again();
 }
-$('xoAgain').onclick=newXO;
-$('gWho').onchange=()=>{if(!$('xo').hidden)newXO()};
+
+async function guess(ai){
+ const g=gid,ps=[{id:'me',name:'انت'},...ai],n=1+Math.floor(Math.random()*100);let lo=1,hi=100;
+ say('','🔢 أنا مخبي رقم من 1 لـ 100. كل واحد يخمن بالدور','sys');
+ for(let i=0;;i++){
+  const p=ps[i%ps.length];status(`دور ${p.name} (بين ${lo} و ${hi})`);let x;
+  if(p.id==='me'){x=Math.round(+(await typeIn('رقمك...')));if(g!==gid)return;if(!(x>=1&&x<=100)){i--;continue}}
+  else{await sleep(900);if(g!==gid)return;const mid=Math.floor((lo+hi)/2),sp=Math.floor((hi-lo)/4);x=Math.min(hi,Math.max(lo,mid+Math.floor(Math.random()*(2*sp+1))-sp))}
+  if(x===n){say(p.name,x+' ✅','secret');say('',`🏆 ${p.name} كسب`,'sys');break}
+  say(p.name,`${x} (${x<n?'أكبر ⬆️':'أصغر ⬇️'})`,p.id==='me'?'mine':'');if(x<n)lo=Math.max(lo,x+1);else hi=Math.min(hi,x-1);
+ }
+ status('خلصت');beep(true);again();
+}
+
+async function riddles([m]){
+ const g=gid;let a=0,b=0,asked=[];
+ for(let r=1;r<=5;r++){
+  status(`سؤال ${r}/5 | انت ${a} : ${b} ${m.name}`);panel().textContent='';
+  let q;try{q=JSON.parse((await gameAI(m,`اعمل فزورة أو سؤال معلومات عامة سهل وأكيد، غير دول: ${asked.join(' / ')||'مفيش'}. رد JSON بس: {"q":"السؤال","o":["اختيار","اختيار","اختيار","اختيار"],"a":رقم الإجابة الصح من 0}`)||'').match(/\{[\s\S]*\}/)[0])}catch{}
+  if(g!==gid)return;
+  if(!q?.o?.[q.a]){say('','معرفتش أجيب سؤال (شوف الأخطاء)','sys');break}
+  asked.push(q.q);say('','🧩 '+q.q,'sys');
+  const mine=await choose('إجابتك',q.o);if(g!==gid)return;
+  const t=await gameAI(m,`${q.q}\nالاختيارات: ${q.o.join('، ')}\nاكتب الإجابة بس.`)||'';if(g!==gid)return;
+  const his=q.o.find(o=>t.includes(o));
+  if(mine===q.o[q.a])a++;if(his===q.o[q.a])b++;
+  say('',`الصح: ${q.o[q.a]} | انت: ${mine} | ${m.name}: ${his||'معرفش'}`);await sleep(1200);if(g!==gid)return;
+ }
+ status(`النتيجة: انت ${a} : ${b} ${m.name}`);say('',a>b?'🏆 كسبت':a<b?`🏆 ${m.name} كسب`:'🤝 تعادل','secret');again();
+}
+$('gHome').onclick=home;
+$('gClose').onclick=()=>{screen('');$('arcade').hidden=true};
 $('gamesBtn').onclick=$('gamesTop').onclick=openGames;
-$('helpBtn').onclick=()=>$('helpDlg').showModal();
-$('errBtn').onclick=$('headErr').onclick=openErrors;
-$('errClear').onclick=()=>{errlog=[];ls.set('errors',errlog);errBadge();$('errDlg').close()};
-$('headMem').onclick=()=>$('memBtn').click();
-errBadge();
 
 /* ---------- الأزرار ---------- */
 function forget(cid){
