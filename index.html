@@ -125,6 +125,25 @@ i .badge{font-size:11px;position:absolute;margin-inline-start:-6px}
 .gcards button{display:flex;flex-direction:column;align-items:center}.gcards small{color:var(--dim)}.gicon{font-size:38px}
 #four{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;direction:ltr;background:#1d4ed8;padding:8px;border-radius:14px;max-width:420px;margin:auto}
 #four button{aspect-ratio:1;border-radius:50%;padding:0;background:#0d0f1e;font-size:clamp(18px,7vw,34px)}
+#gPlayers{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:10px 8px 0}
+.pl{display:flex;flex-direction:column;align-items:center;gap:2px;opacity:.55;transition:.25s}.pl small{font-size:11px}
+.pl.now{opacity:1;transform:scale(1.18)}.pl.now .av{box-shadow:0 0 0 3px var(--green),0 0 18px var(--green)}
+.pl.out{opacity:.2;filter:grayscale(1)}
+.me-av{background:#5b4bd6}
+.gline{display:flex;gap:8px;align-items:flex-end;margin:8px 0;animation:pop .3s}.gline .av{width:36px;height:36px;font-size:17px}
+.gline .gmsg{margin:0;border-radius:18px 18px 4px 18px;max-width:82%}.gline .gmsg b{display:block;font-size:12px;color:#c4b5fd}
+.gline.mine{flex-direction:row-reverse}.gline.mine .gmsg{border-radius:18px 18px 18px 4px}
+.gmsg.secret{font-size:18px;padding:18px;box-shadow:0 8px 30px #be185d66;animation:flip .6s}
+@keyframes flip{from{transform:rotateX(90deg);opacity:0}}
+#gPanel:not(:empty){background:#ffffff0d;border-radius:20px 20px 0 0;backdrop-filter:blur(8px)}
+#gPanel button{font-weight:700;padding:12px 18px}
+.vbar{position:relative;background:var(--head);border-radius:10px;margin:5px 0;padding:7px 12px;overflow:hidden}
+.vbar::before{content:'';position:absolute;inset-block:0;right:0;width:var(--w);background:linear-gradient(90deg,#be185d,#7c3aed);animation:grow .8s}
+.vbar span{position:relative}@keyframes grow{from{width:0}}
+.gcards button{background:linear-gradient(145deg,hsl(var(--h) 70% 42%),hsl(calc(var(--h) + 45) 70% 24%));border:0;padding:20px 8px;border-radius:24px;animation:pop .4s backwards;box-shadow:0 8px 20px #0006}
+.gcards button b{font-size:17px}.gcards small{color:#ffffffcc}.gicon{font-size:48px;animation:float 3s ease-in-out infinite}
+.conf{position:fixed;top:-30px;font-style:normal;font-size:22px;pointer-events:none;animation:fall 2.6s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
 </style>
 </head>
 <body>
@@ -169,7 +188,7 @@ i .badge{font-size:11px;position:absolute;margin-inline-start:-6px}
 
 <div id="arcade" hidden>
  <header><button class="tool" id="gClose"><i>💬</i><span>الشات</span></button><div class="title"><b id="gTitle"></b></div><button class="tool" id="gHome"><i>🎮</i><span>كل الألعاب</span></button></header>
- <div id="gStatus"></div><div id="gStage"></div><div id="gPanel"></div>
+ <div id="gPlayers"></div><div id="gStatus"></div><div id="gStage"></div><div id="gPanel"></div>
 </div>
 <div id="toast" hidden>⚠️ حصل خطأ، هتلاقيه في "الأخطاء"</div>
 <dialog id="errDlg"><h3>⚠️ الأخطاء</h3><div id="errList"></div><div class="row"><button id="errClear">امسحهم</button><button class="primary close">تمام</button></div></dialog>
@@ -858,10 +877,25 @@ const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.ran
 const stage=()=>$('gStage'),panel=()=>$('gPanel');
 function screen(title){
  gid++;timers.forEach(clearTimeout);timers=[];waiting=null;
- $('gTitle').textContent=title;stage().textContent='';panel().textContent='';$('gStatus').textContent='';$('arcade').hidden=false;return gid;
+ $('gTitle').textContent=title;stage().textContent='';panel().textContent='';$('gStatus').textContent='';$('gPlayers').textContent='';$('arcade').hidden=false;return gid;
 }
-const status=t=>$('gStatus').textContent=t;
-function say(who,text,cls=''){const d=el('div',{className:'gmsg '+cls,dir:'auto'},who?el('b',{textContent:who+': '}):'',text);stage().append(d);d.scrollIntoView({block:'end'});return d}
+const status=t=>{
+ $('gStatus').textContent=t;
+ for(const d of $('gPlayers').children)d.classList.toggle('now',new RegExp('(^|دور )'+d.dataset.name.replace(/[^\p{L}\p{N} ]/gu,'')+'( |:|$)','u').test(t));
+};
+const face=name=>name==='انت'?el('div',{className:'av me-av',textContent:'😎'}):paint(el('div',{className:'av'}),{name});
+function say(who,text,cls=''){
+ let d;
+ if(who&&!cls.includes('sys')){
+  const first=who.split(' ← ')[0];
+  d=el('div',{className:'gline '+cls},face(first),el('div',{className:'gmsg '+cls,dir:'auto'},el('b',{textContent:who}),el('span',{textContent:text})));
+ }else d=el('div',{className:'gmsg '+cls,dir:'auto',textContent:text});
+ stage().append(d);d.scrollIntoView({block:'end',behavior:'smooth'});return d;
+}
+function players(ps){$('gPlayers').textContent='';$('gPlayers').append(...ps.map(p=>{const d=el('div',{className:'pl'},face(p.name),el('small',{textContent:p.name}));d.dataset.name=p.name;return d}))}
+function party(){
+ for(let i=0;i<36;i++){const d=el('i',{className:'conf',textContent:rnd(['🎉','✨','⭐','🎊','💜'])});d.style.left=Math.random()*100+'vw';d.style.animationDelay=Math.random()*.8+'s';$('arcade').append(d);setTimeout(()=>d.remove(),3500)}
+}
 const btn=(text,fn,cls='')=>el('button',{textContent:text,onclick:fn,className:cls});
 function choose(title,options){return new Promise(ok=>{panel().textContent='';panel().append(el('p',{textContent:title}),el('div',{className:'row'},...options.map(o=>btn(o,()=>{panel().textContent='';ok(o)}))))})}
 function typeIn(title){return new Promise(ok=>{
@@ -883,6 +917,7 @@ async function gameAI(m,task,ms=25000){
 function home(){
  screen('🎮 الألعاب');
  const grid=el('div',{className:'cards gcards'});
+ let hueN=0;
  for(const [icon,name,info,fn] of [
   ['🕵️','بكاسة','واحد بره الكلمة',()=>setup('بكاسة',2,9,bakkasa)],
   ['🔤','آخر حرف','والوقت بيقل',()=>setup('آخر حرف',1,9,ps=>words(ps,false))],
@@ -892,7 +927,7 @@ function home(){
   ['✊','حجر ورقة مقص','أول واحد يكسب 3',()=>setup('حجر ورقة مقص',1,1,rps)],
   ['🔢','خمن الرقم','من 1 لـ 100 بالدور',()=>setup('خمن الرقم',1,9,guess)],
   ['🧩','فوازير','انت ضد واحد منهم',()=>setup('فوازير',1,1,riddles)]
- ])grid.append(el('button',{onclick:fn},el('div',{textContent:icon,className:'gicon'}),el('b',{textContent:name}),el('small',{textContent:info})));
+ ]){const b=el('button',{onclick:fn},el('div',{textContent:icon,className:'gicon'}),el('b',{textContent:name}),el('small',{textContent:info}));b.style.setProperty('--h',(hueN++*47+255)%360);b.style.animationDelay=hueN*.06+'s';grid.append(b)}
  stage().append(grid);
 }
 function openGames(){if(!S.contacts.length){alert('ضيف أعضاء من الإعدادات الأول');return}home()}
@@ -910,16 +945,38 @@ function setup(name,min,max,start){
 const again=()=>{panel().textContent='';panel().append(el('div',{className:'row'},btn('🎮 لعبة تانية',home,'primary')))};
 
 /* بكاسة: واحد بره الكلمة */
-const WORDS={أكلات:['كشري','ملوخية','بيتزا','شاورما','محشي','فول','كنافة','بامية'],حيوانات:['جمل','زرافة','قطة','تمساح','بطريق','قرد','حصان','دولفين'],أماكن:['مطار','مستشفى','مدرسة','سينما','بحر','مكتبة','ملعب','سوبر ماركت'],حاجات:['موبايل','تلاجة','مروحة','نضارة','مفتاح','شمسية','مخدة','ساعة'],وظايف:['دكتور','طيار','طباخ','مدرس','سباك','حلاق','ظابط','مزارع']};
+const WORDS={
+ '🍔 أكلات':['كشري','ملوخية','بيتزا','شاورما','محشي','فول','كنافة','بامية'],
+ '🦁 حيوانات':['جمل','زرافة','قطة','تمساح','بطريق','قرد','حصان','دولفين'],
+ '🎮 ألعاب':['ماينكرافت','ببجي','فيفا','روبلوكس','فورتنايت','ماريو','جاتا','سابواي سيرفرز'],
+ '📺 مسلسلات':['الكبير أوي','راجل وست ستات','تامر وشوقية','رأفت الهجان','ليالي الحلمية','يتربى في عزو','لن أعيش في جلباب أبي','نيللي وشريهان'],
+ '📍 أماكن':['مطار','مستشفى','مدرسة','سينما','بحر','مكتبة','ملعب','سوبر ماركت'],
+ '🧰 حاجات':['موبايل','تلاجة','مروحة','نضارة','مفتاح','شمسية','مخدة','ساعة'],
+ '👷 وظايف':['دكتور','طيار','طباخ','مدرس','سباك','حلاق','ظابط','مزارع'],
+ '⚽ رياضة':['كورة قدم','سباحة','تنس','ملاكمة','كرة سلة','جري','كاراتيه','شطرنج']
+};
+// كل واحد يصوت على الفئة، والأغلبية تكسب
+async function pickCategory(g,ai){
+ const cats=Object.keys(WORDS),votes=new Map(),add=(c,who)=>{votes.set(c,[...(votes.get(c)||[]),who]);say(who,'أنا مع '+c)};
+ say('','🗂️ نتفق الأول: الكلمة هتكون عن إيه؟','sys');
+ const mine=await choose('صوتك',cats);if(g!==gid)return;add(mine,'انت');
+ for(const m of ai){
+  status(m.name+' بيختار الفئة');
+  const t=await gameAI(m,`بنختار فئة للعبة. المستخدم اختار "${mine}". الاختيارات: ${cats.join('، ')}. اكتب اسم فئة واحدة تعجبك بس.`,12000)||'';
+  if(g!==gid)return;add(cats.find(c=>t.includes(c.slice(c.indexOf(' ')+1)))||mine,m.name);await sleep(400);
+ }
+ const top=Math.max(...[...votes.values()].map(v=>v.length)),win=rnd([...votes.keys()].filter(c=>votes.get(c).length===top));
+ say('',`✅ اتفقنا: ${win}`,'secret');return win;
+}
 async function bakkasa(ai){
- const g=gid,me={id:'me',name:'انت'},ps=[me,...ai];
- const cat=rnd(Object.keys(WORDS)),word=rnd(WORDS[cat]),out=rnd(ps),log=[];
+ const g=gid,me={id:'me',name:'انت'},ps=[me,...ai];players(ps);
+ const cat=await pickCategory(g,ai);if(g!==gid)return;
+ const word=rnd(WORDS[cat]),out=rnd(ps),log=[];
  const know=p=>p===out?`انت اللي بره: متعرفش الكلمة، بس تعرف إن الفئة "${cat}". حاول متتكشفش.`:`الكلمة السرية "${word}" (الفئة ${cat}). في واحد بس ميعرفهاش. ممنوع تقول الكلمة نفسها أو حاجة تفضحها أوي.`;
  const names=ps.map(p=>p===me?'المستخدم':p.name).join('، ');
  const nm=p=>p===me?'المستخدم':p.name;
  const prompt=(p,t)=>`${know(p)}\nاللاعيبة: ${names}.\nاللي اتقال:\n${log.join('\n')||'لسه مفيش'}\n\n${t}`;
  const hide=t=>t.split(word).join('***');
- say('',`الفئة: ${cat}`,'sys');
  say('',out===me?'🤫 انت اللي بره! متعرفش الكلمة. اتصرف':`🔑 كلمتك: ${word} (متقولهاش)`,'secret');
  await choose('جاهز؟',['ابدأ']);if(g!==gid)return;
  async function turn(a,b,q){
@@ -952,8 +1009,10 @@ async function bakkasa(ai){
   const others=ps.filter(p=>p!==a);let v;
   if(a===me){const n=await choose('شاكك في مين؟',others.map(p=>p.name));v=others.find(p=>p.name===n)}
   else{status(a.name+' بيصوت');const t=await gameAI(a,prompt(a,`صوت لواحد شاكك إنه بره من (${others.map(nm).join('، ')}). اكتب اسمه بس.`))||'';v=others.find(p=>t.includes(nm(p)))||rnd(others)}
-  if(g!==gid)return;votes.set(v,votes.get(v)+1);say(a.name,'صوت على '+v.name);
+  if(g!==gid)return;votes.set(v,votes.get(v)+1);say(a.name,'صوتي على '+v.name);await sleep(500);if(g!==gid)return;
  }
+ for(const [p,n] of votes){const bar=el('div',{className:'vbar'},el('span',{textContent:`${p.name}: ${n}`}));bar.style.setProperty('--w',n/ps.length*100+'%');stage().append(bar)}
+ await sleep(1200);if(g!==gid)return;
  const top=Math.max(...votes.values()),leaders=ps.filter(p=>votes.get(p)===top),caught=leaders.length===1&&leaders[0]===out;
  say('',leaders.length>1?`تعادل بين ${leaders.map(p=>p.name).join(' و ')}، فمحدش اتمسك`:`الأغلبية شكت في ${leaders[0].name}`,'sys');
  say('',`اللي كان بره: ${out===me?'انت':out.name} 👀`,'secret');beep(true);
@@ -965,7 +1024,7 @@ async function bakkasa(ai){
  say(out.name,'تخميني: '+pickd);
  say('',`الكلمة كانت "${word}". ${pickd===word?out.name+' خمن صح! 🎉':'تخمين غلط ❌'}`,'secret');
  say('',!caught?`🏆 ${out.name} كسب لأنه متمسكش`:pickd===word?`🤝 اتمسك بس خمن الكلمة`:'🏆 الباقيين كسبوا','sys');
- status('خلصت');again();
+ status('خلصت');if(!caught||pickd!==word)party();again();
 }
 
 /* آخر حرف + قنبلة */
@@ -973,7 +1032,8 @@ const norm=w=>w.replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').r
 function endings(w,n){const x=norm(w).replace(/ء$/,''),head=x.slice(0,-1).slice(-(n-1)||x.length);
  return (x.endsWith('ة')?['ه','ت']:[x.slice(-1)]).map(c=>n===1?c:head+c)}
 async function words(ai,bomb){
- const g=gid;let alive=[{id:'me',name:'انت'},...ai],used=[],prev='',i=0,count=0,need=1,seconds=20,dead=false;
+ const g=gid;players([{name:'انت'},...ai]);
+ let alive=[{id:'me',name:'انت'},...ai],used=[],prev='',i=0,count=0,need=1,seconds=20,dead=false;
  const cat=bomb?rnd(['حيوانات','أكلات','بلاد','حاجات في البيت','أسامي']):'';
  say('',bomb?`💣 الفئة: ${cat}. كل واحد يقول حاجة منها ويرمي القنبلة`:'🔤 كل كلمة تبدأ بآخر حرف من اللي قبلها. أي كلمة غلط أو متكررة أو الوقت يخلص = تطلع','sys');
  await choose('جاهز؟',['ابدأ']);if(g!==gid)return;
@@ -992,7 +1052,7 @@ async function words(ai,bomb){
   if(w)say(p.name,w,p.id==='me'?'mine':'');
   if(bad&&bomb){say('',`${bad}، جرب تاني`,'sys');continue}
   if(bad){
-   say('',`❌ ${p.name} طلع: ${bad}`,'secret');beep(false);alive.splice(i%alive.length,1);i%=alive.length||1;
+   say('',`❌ ${p.name} طلع: ${bad}`,'secret');[...$('gPlayers').children].find(d=>d.dataset.name===p.name)?.classList.add('out');beep(false);alive.splice(i%alive.length,1);i%=alive.length||1;
    if(p.id==='me'&&alive.length>1)say('','انت طلعت، اتفرج على الباقيين','sys');
    need=1;count=0;seconds=20;continue;
   }
@@ -1055,7 +1115,7 @@ async function rps([m]){
   const y=Math.floor(Math.random()*3),d=(x-y+3)%3;if(d===1)a++;if(d===2)b++;
   say('',`انت ${o[x]} | ${m.name} ${o[y]} ← ${d===0?'تعادل':d===1?'نقطة ليك':'نقطة ليه'}`);
  }
- status(`انت ${a} : ${b} ${m.name}`);say('',a>b?'🏆 كسبت':`🏆 ${m.name} كسب`,'secret');beep(true);again();
+ status(`انت ${a} : ${b} ${m.name}`);say('',a>b?'🏆 كسبت':`🏆 ${m.name} كسب`,'secret');beep(true);if(a>b)party();again();
 }
 
 async function guess(ai){
@@ -1090,6 +1150,12 @@ async function riddles([m]){
 $('gHome').onclick=home;
 $('gClose').onclick=()=>{screen('');$('arcade').hidden=true};
 $('gamesBtn').onclick=$('gamesTop').onclick=openGames;
+
+$('helpBtn').onclick=()=>$('helpDlg').showModal();
+$('errBtn').onclick=$('headErr').onclick=openErrors;
+$('errClear').onclick=()=>{errlog=[];ls.set('errors',errlog);errBadge();$('errDlg').close()};
+$('headMem').onclick=()=>$('memBtn').click();
+errBadge();
 
 /* ---------- الأزرار ---------- */
 function forget(cid){
