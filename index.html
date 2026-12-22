@@ -108,6 +108,13 @@ details.sec .card{background:var(--bg)}
 #board button{aspect-ratio:1;font-size:42px}
 @media(max-width:720px){aside{width:100%}.tool{min-width:48px;padding:4px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#toast{position:fixed;top:74px;left:50%;transform:translateX(-50%);background:#7a2733;padding:8px 16px;border-radius:20px;z-index:9;animation:pop .3s;white-space:nowrap}
+.msg{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#pins{margin:0;border-radius:0;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none;background:var(--soft)}
+#actList{display:flex;flex-direction:column;gap:6px}#actList button{text-align:right}
+#actReacts{justify-content:center}
+i .badge{font-size:11px;position:absolute;margin-inline-start:-6px}
+@media(max-width:500px){header{gap:4px;padding:8px 6px}header .tool{min-width:42px;padding:4px 2px}#headAv{display:none}}
 </style>
 </head>
 <body>
@@ -120,11 +127,12 @@ details.sec .card{background:var(--bg)}
 <aside>
  <header><div class="title"><span class="brand">شلة الـ AI</span><small>أصحابك الأذكيا كلهم في مكان واحد</small></div></header>
  <div id="list"></div>
- <nav><button class="tool" id="newGroup"><i>➕</i><span>مجموعة</span></button><button class="tool" id="gamesBtn"><i>🎮</i><span>ألعاب</span></button><button class="tool" id="memBtn"><i>🧠</i><span>الذاكرة</span></button><button class="tool" id="openSet"><i>⚙️</i><span>الإعدادات</span></button><button class="tool" id="helpBtn"><i>❓</i><span>مساعدة</span></button></nav>
+ <nav><button class="tool" id="newGroup"><i>➕</i><span>مجموعة</span></button><button class="tool" id="gamesBtn"><i>🎮</i><span>ألعاب</span></button><button class="tool" id="memBtn"><i>🧠</i><span>الذاكرة</span></button><button class="tool" id="openSet"><i>⚙️</i><span>الإعدادات</span></button><button class="tool" id="errBtn"><i>⚠️<small class="badge errn" hidden></small></i><span>الأخطاء</span></button><button class="tool" id="helpBtn"><i>❓</i><span>مساعدة</span></button></nav>
 </aside>
 <main>
- <header><button class="tool" id="back"><i>➡️</i><span>رجوع</span></button><div class="av" id="headAv" hidden></div><div class="title"><b id="title"></b><small id="sub"></small></div><button class="tool" id="council"><i>🏛️</i><span>مجلس</span></button><button class="tool" id="gamesTop"><i>🎮</i><span>ألعاب</span></button><button class="tool" id="more"><i>⋮</i><span>المزيد</span></button></header>
- <div id="menu" hidden><button id="go">🔁 خليهم يكملوا كلام</button><button id="groupPhoto">🖼️ صورة المجموعة</button><button id="clear">🧹 امسح الرسايل</button><button id="delGroup">🗑️ احذف المجموعة</button></div>
+ <header><button class="tool" id="back"><i>➡️</i><span>رجوع</span></button><div class="av" id="headAv" hidden></div><div class="title"><b id="title"></b><small id="sub"></small></div><button class="tool" id="council"><i>🏛️</i><span>مجلس</span></button><button class="tool" id="headMem"><i>🧠</i><span>الذاكرة</span></button><button class="tool" id="headErr" hidden><i>⚠️</i><span>أخطاء</span></button><button class="tool" id="more"><i>⋮</i><span>المزيد</span></button></header>
+ <div id="menu" hidden><button id="gamesTop">🎮 ألعاب</button><button id="go">🔁 خليهم يكملوا كلام</button><button id="groupPhoto">🖼️ صورة المجموعة</button><button id="clear">🧹 امسح الرسايل</button><button id="delGroup">🗑️ احذف المجموعة</button></div>
+ <button id="pins" hidden></button>
  <div id="msgs"></div>
  <div id="chips"></div>
  <div id="preview" hidden><img id="prevImg" alt=""><span class="title" id="prevName"></span><button id="noImg">شيلها</button></div>
@@ -140,14 +148,18 @@ details.sec .card{background:var(--bg)}
 <input type="file" id="photo" accept="image/*" hidden>
 <dialog id="memDlg">
  <h3>🧠 الذاكرة</h3>
+ <p><b>📌 اكتب الحاجة اللي مش عاوزهم ينسوها</b> (لو مختارتش عضو، الكل هيفتكرها)</p>
+ <div class="row"><input id="mNew" placeholder="مثلاً: بحب الردود القصيرة"><button class="primary" id="mAdd">احفظ</button></div>
  <div class="row"><input id="mSearch" placeholder="دور على كلمة"><select id="mBy"></select></div>
  <label><input type="checkbox" id="mMsgs"> دور في رسايلهم كمان</label>
- <div class="row"><input id="mNew" placeholder="اكتب معلومة يفتكرها العضو المختار"><button id="mAdd">ضيف</button></div>
  <div id="mList"></div>
  <h3>⏰ المنبهات</h3><div id="rList"></div>
  <div class="row"><button class="primary close">تمام</button></div>
 </dialog>
 
+<div id="toast" hidden>⚠️ حصل خطأ، هتلاقيه في "الأخطاء"</div>
+<dialog id="errDlg"><h3>⚠️ الأخطاء</h3><div id="errList"></div><div class="row"><button id="errClear">امسحهم</button><button class="primary close">تمام</button></div></dialog>
+<dialog id="actDlg"><pre id="actInfo"></pre><div class="row" id="actReacts"></div><div id="actList"></div><div class="row"><button class="close">إلغاء</button></div></dialog>
 <dialog id="helpDlg">
  <h3>❓ كل زرار بيعمل إيه</h3>
  <pre>➕ مجموعة: تعمل جروب وتختار مين فيه
@@ -158,7 +170,8 @@ details.sec .card{background:var(--bg)}
 ⋮ المزيد: يكملوا كلام، صورة المجموعة، مسح، حذف
 📎 ملف/صورة: تبعت صورة أو PDF
 🚀 ابعت / ⏹️ وقف
-دوس على أي رسالة علشان تعمل رياكت</pre>
+دوس مطوّل على أي رسالة (أو كليك يمين): رياكت، تثبيت، نسخ، حذف، ومعلومات الموديل
+⚠️ الأخطاء: أي مشكلة بتتسجل هناك</pre>
  <div class="row"><button class="primary close">فهمت</button></div>
 </dialog>
 <dialog id="gameDlg">
@@ -302,10 +315,12 @@ let C=Object.assign({keys:{},customBase:'',sbEmail:'',sound:true,read:{}},ls.get
 C.sbUrl||='https://vwszgjhxafirklmqndpl.supabase.co';
 C.sbKey||='sb_publishable_Ji5QMtxyKTcoZXyTSnslpA_6sMarhj-';
 let models={},eyes=new Set(),current=null,target='all',abort=null,sb=null,user=null,synced=false,timer=null;
-let typing=null,errors={},picking=null,fresh=null,pending=null,pendingFile=null,editing=null;
+let typing=null,errlog=ls.get('errors',[]),fresh=null,pending=null,pendingFile=null,editing=null;
 
 // ترقية بيانات النسخة اللي فاتت
-function upgrade(){for(const c of S.contacts)if(PERSONAS.some(x=>x.id===c.id)&&c.pid===undefined){c.pid=c.id;delete c.persona}
+function upgrade(){
+ for(const m of Object.values(S.msgs).flat()){const x=m.text?.match(/\s*\(رديت بموديل بديل: ([^)]+)\)\s*$/);if(x){m.model=x[1];m.text=m.text.slice(0,x.index)}}
+for(const c of S.contacts)if(PERSONAS.some(x=>x.id===c.id)&&c.pid===undefined){c.pid=c.id;delete c.persona}
  if(S.contacts.some(c=>c.id==='c-claude')&&!S.gone.includes('seed-claude')&&!S.mem.some(x=>x.id==='seed-claude'))
   S.mem.push({id:'seed-claude',by:'c-claude',t:Date.now(),text:'لو السؤال مش واضح أسأل قبل ما أفترض. أقول "مش متأكد" بدل ما أألف. ولما ألمّ رأي المجلس أذكر مين اعترض وليه.'})}
 upgrade();
@@ -393,38 +408,62 @@ function markRead(id){
  C.read[id]=Math.max(Date.now(),list.at(-1)?.t||0);saveC();if(changed)save();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&current){markRead(current);render()}});
-function open(id){current=id;markRead(id);target='all';picking=null;document.body.classList.add('open');render()}
+function open(id){current=id;markRead(id);target='all';document.body.classList.add('open');render()}
 function react(m,who,emoji){m.reacts??={};if(m.reacts[who]===emoji)delete m.reacts[who];else m.reacts[who]=emoji;save()}
+function hold(node,fn){
+ let timer,x,y;const cancel=()=>clearTimeout(timer);
+ node.onpointerdown=e=>{if(e.button)return;x=e.clientX;y=e.clientY;timer=setTimeout(fn,500)};
+ node.onpointermove=e=>{if(Math.hypot(e.clientX-x,e.clientY-y)>10)cancel()};
+ node.onpointerup=node.onpointercancel=node.onpointerleave=cancel;
+ node.oncontextmenu=e=>{e.preventDefault();cancel();fn()};
+}
 function bubble(m){
- const box=el('div',{className:'msg'+(m.me?' me':'')+(m.id===fresh?' new':''),dir:'auto',onclick:()=>{picking=picking===m.id?null:m.id;renderChat(true)}});
- box.append(el('b',{textContent:m.me?'انت':m.who,style:'color:'+(m.me?'#a8f0d8':`hsl(${hue(m.who)} 80% 72%)`)}));
+ const box=el('div',{className:'msg'+(m.me?' me':'')+(m.id===fresh?' new':''),dir:'auto'});
+ box.dataset.id=m.id;hold(box,()=>openActions(m));
+ box.append(el('b',{textContent:(m.pin?'📌 ':'')+(m.me?'انت':m.who),style:'color:'+(m.me?'#a8f0d8':`hsl(${hue(m.who)} 80% 72%)`)}));
  if(m.img){const img=el('img',{alt:'صورة'});getImg(m.img).then(v=>v?img.src=v:img.alt='الصورة مش موجودة على الجهاز ده');box.append(img)}
  if(m.file)box.append(el('button',{className:'file',onclick:e=>{e.stopPropagation();download(m.file)}},m.file.sent?'📄':'⬇️',el('span',{textContent:m.file.name})));
  if(m.text)box.append(el('p',{textContent:m.text}));
  box.append(el('span',{className:'meta',textContent:new Date(m.t).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})+' · '+(m.seen?.length?'✓✓ seen: '+m.seen.join('، '):'✓ لسه محدش شافها')}));
  const r=Object.entries(m.reacts||{});
  if(r.length)box.append(el('div',{className:'reacts'},...r.map(([who,e])=>el('span',{textContent:e+' '+who}))));
- if(picking===m.id)box.append(el('div',{className:'picker'},...EMOJI.map(e=>el('button',{textContent:e,onclick:ev=>{ev.stopPropagation();react(m,'انت',e);picking=null;renderChat(true)}}))));
  return box;
+}
+function openActions(m){
+ const cid=current,d=$('actDlg'),done=()=>{save();d.close();render()};
+ const btn=(label,fn)=>el('button',{textContent:label,onclick:fn});
+ $('actInfo').textContent=(m.me?'رسالتك':`${m.who}\nالموديل: ${m.model||'مش متسجل'}\n${m.why?'المشكلة اللي حصلت: '+m.why:'مفيش مشاكل في الرد ده'}`);
+ $('actReacts').textContent='';$('actReacts').append(...EMOJI.map(e=>btn(e,()=>{react(m,'انت',e);done()})));
+ $('actList').textContent='';
+ $('actList').append(
+  btn(m.pin?'📌 شيل التثبيت':'📌 ثبّت',()=>{m.pin=!m.pin;done()}),
+  btn('📋 انسخ',async()=>{try{await navigator.clipboard.writeText(m.text||m.file?.text||'')}catch{alert('المتصفح منع النسخ')}d.close()}),
+  btn('🧠 خليهم يفتكروها',()=>{remember('all',(m.me?'المستخدم قال: ':m.who+' قال: ')+(m.text||m.file?.name||'').slice(0,300));done()}),
+  btn('💾 نزّلها كملف',()=>{download({name:'رسالة.txt',text:m.text||m.file?.text||''});d.close()}),
+  btn('🙈 احذف من عندي (هما لسه فاكرينها)',()=>{m.hidden=true;m.pin=false;done()}),
+  btn('🗑️ احذف للجميع',()=>{if(!confirm('تتمسح خالص، ومحدش فيهم هيشوفها تاني؟'))return;S.gone.push(m.id);S.msgs[cid]=S.msgs[cid].filter(x=>x.id!==m.id);done()})
+ );
+ d.showModal();
 }
 function renderChat(keep){
  const c=chat(current),box=$('msgs'),chips=$('chips'),top=box.scrollTop,atEnd=box.scrollHeight-top-box.clientHeight<80;
- box.textContent='';chips.textContent='';
+ box.textContent='';chips.textContent='';$('pins').hidden=true;
  for(const id of ['headAv','more','composer'])$(id).hidden=!c;
- $('council').hidden=!c?.group||!!abort;$('gamesTop').hidden=!c;$('go').hidden=$('delGroup').hidden=$('groupPhoto').hidden=!c?.group;
+ $('council').hidden=!c?.group||!!abort;$('headMem').hidden=!c;$('go').hidden=$('delGroup').hidden=$('groupPhoto').hidden=!c?.group;
  $('send').hidden=!!abort;$('stop').hidden=!abort;
  $('title').textContent=c?c.name:'';
  $('sub').textContent=!c?'':typing?.chat===c.id?typing.name+' بيكتب…':c.group?c.members.map(m=>m.name).join('، '):c.members[0].model;
  if(!c){box.append(welcome('👋','عاوز تعمل إيه؟',[['💬 افتح المجلس',()=>chat('g-council')?open('g-council'):openSettings()],['🎮 العب معاهم',openGames],['⚙️ ضيف مفتاح وأعضاء',openSettings],['❓ الزراير دي إيه',()=>$('helpDlg').showModal()]]));return}
  paint($('headAv'),c);
  const msgs=S.msgs[c.id]||[];
+ const pins=msgs.filter(m=>m.pin&&!m.hidden);$('pins').hidden=!pins.length;
+ if(pins.length){const last=pins.at(-1);$('pins').textContent=`📌 ${last.who}: ${last.text||last.file?.name||'صورة'}`+(pins.length>1?` (+${pins.length-1})`:'');$('pins').onclick=()=>box.querySelector(`[data-id="${last.id}"]`)?.scrollIntoView({behavior:'smooth',block:'center'})}
  if(!msgs.length&&!typing)box.append(welcome('✨','ابدأ الكلام، أو دوس على واحدة:',['عرفوني على نفسكم','قولولي نكتة','اقترحوا فكرة مشروع','فزورة على السريع'].map(t=>[t,()=>{$('text').value=t;send()}])));
  let changed=false;
- for(const m of msgs){if(!m.me&&m.seen&&!m.seen.includes('انت')&&!document.hidden){m.seen.push('انت');changed=true}box.append(bubble(m))}
+ for(const m of msgs){if(!m.me&&m.seen&&!m.seen.includes('انت')&&!document.hidden){m.seen.push('انت');changed=true}if(!m.hidden)box.append(bubble(m))}
  if(changed)save();
  if(!document.hidden)markRead(c.id);
  if(typing?.chat===c.id)box.append(el('div',{className:'msg'},el('b',{textContent:typing.name}),el('div',{className:'dots'},el('i'),el('i'),el('i'))));
- (errors[c.id]||[]).forEach(e=>box.append(el('div',{className:'msg err',dir:'auto'},el('p',{textContent:e}))));
  if(c.group)for(const [id,name] of [['all','الكل يرد'],...c.members.map(m=>[m.id,m.name])])
   chips.append(el('button',{textContent:name,className:target===id?'on':'',onclick:()=>{target=id;renderChat(true)}}));
  box.scrollTop=keep&&!atEnd?top:box.scrollHeight;
@@ -434,7 +473,17 @@ function add(cid,who,text,me,img,file){
  if(!me&&current===cid&&!document.hidden)m.seen.push('انت');
  (S.msgs[cid]??=[]).push(m);fresh=m.id;save();beep(me);renderList();if(current===cid)renderChat();return m;
 }
-const note=(cid,text)=>{(errors[cid]??=[]).push(text);if(current===cid)renderChat()};
+function note(cid,text,quiet){
+ errlog.unshift({t:Date.now(),where:chat(cid)?.name||'',text});errlog=errlog.slice(0,60);ls.set('errors',errlog);errBadge();
+ if(!quiet){const t=$('toast');t.hidden=false;clearTimeout(t.timer);t.timer=setTimeout(()=>t.hidden=true,3500)}
+}
+function errBadge(){for(const b of document.querySelectorAll('.errn')){b.textContent=errlog.length;b.hidden=!errlog.length}$('headErr').hidden=!errlog.length}
+function openErrors(){
+ const l=$('errList');l.textContent='';
+ if(!errlog.length)l.append(el('p',{textContent:'مفيش أخطاء 🎉'}));
+ for(const e of errlog)l.append(el('div',{className:'card'},el('small',{textContent:new Date(e.t).toLocaleString('ar-EG')+(e.where?' · '+e.where:'')}),el('p',{textContent:e.text,dir:'auto'})));
+ $('errDlg').showModal();
+}
 function seen(cid,mid,who){const x=(S.msgs[cid]||[]).find(x=>x.id===mid);if(x&&x.who!==who&&!(x.seen??=[]).includes(who)){x.seen.push(who);save()}}
 
 /* ---------- الكلام مع الـ AI ---------- */
@@ -469,7 +518,7 @@ async function describe(msg,image,signal){
  return {err};
 }
 const stamp=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
-const memories=id=>S.mem.filter(x=>x.by===id);
+const memories=id=>S.mem.filter(x=>x.by===id||x.by==='all');
 function remember(id,text){text=text.trim();if(text&&!memories(id).some(x=>x.text===text)){S.mem.push({id:uid(),by:id,text,t:Date.now()});save()}}
 const TOOLS=`
 أدوات اختيارية، اكتب السطر بالشكل ده بالظبط والتطبيق هينفذه:
@@ -477,7 +526,7 @@ const TOOLS=`
 - [react:إيموجي] تحط أي إيموجي تختاره على آخر رسالة قبلك. بمزاجك، مش لازم.
 - [remind: YYYY-MM-DD HH:MM | نص الرسالة] لما المستخدم يطلب منبه أو إنك تكلمه في وقت معين. من غير السطر ده مفيش حاجة هتتظبط.
 - [avatar:إيموجي #RRGGBB] تغير صورتك (إيموجي ولون خلفية) لو زهقت منها. مش كل شوية.
-- لو المستخدم طلب ملف: [file:name.txt] وبعدها المحتوى وبعدها [/file]. ملفات نصية بس (txt, md, csv, json, html, js, py).`;
+- انت تقدر تبعت ملفات: لو المستخدم طلب ملف، أو الكلام طويل أو كود أو جدول، اكتب [file:name.txt] وبعدها المحتوى كامل وبعدها [/file]. ملفات نصية بس (txt, md, csv, json, html, js, py). متقولش إنك مبتعرفش تبعت ملفات.`;
 function tools(m,c,src,t){
  const files=[],find=id=>(S.msgs[c.id]||[]).find(x=>x.id===id);
  t=t.replace(/\[file:\s*([^\]\n]{1,60})\]\n?([\s\S]*?)\[\/file\]/g,(a,name,text)=>{files.push({name:name.trim().replace(/[\\/:*?"<>|]/g,'_'),text});return ''});
@@ -528,14 +577,14 @@ async function ask(m,c,job,signal){
     if(canSee(p,model))send=image;
     else{const d=await describe(shot,image,signal);
      if(d.text)extra=`\n\n(انت مبتشوفش الصور. ده وصف آخر صورة اتبعتت، كتبه موديل تاني: ${d.text})`;
-     else{extra='\n\n(اتبعتت صورة وانت مش قادر تشوفها. قول كده بصراحة ومتخمنش فيها.)';if(!errors[c.id]?.some(x=>x.startsWith('الصورة')))note(c.id,'الصورة متقرتش: '+d.err)}}
+     else{extra='\n\n(اتبعتت صورة وانت مش قادر تشوفها. قول كده بصراحة ومتخمنش فيها.)';note(c.id,'الصورة متقرتش: '+d.err,true)}}
    }
    const t=await call(p,model,system(model),`المحادثة لحد دلوقتي:\n\n${transcript}${extra}\n\n${job?.task?job.task:'دورك ترد يا '+m.name+'.'}`,signal,send);
    src.forEach(x=>seen(c.id,x.id,m.name));
    const out=tools(m,c,src,t);
    if(job?.canSkip&&(out.text.includes('[skip]')||!out.text&&!out.files.length))return {text:'',files:[],skip:true};
    if(!out.text&&!out.files.length)out.text='👍';
-   if(model!==m.model&&out.text)out.text+=`\n\n(رديت بموديل بديل: ${model})`;
+   out.model=model;if(model!==m.model)out.why=first?.message||'الموديل الأساسي مكانش متاح';
    return out;
   }catch(e){if(e.name==='AbortError')throw e;first??=e}
  }
@@ -549,6 +598,8 @@ async function speak(m,c,ctl,job,label){
    const t=await ask(m,c,job,ctl.signal);if(ctl.signal.aborted)return null;
    typing=null;if(t.skip){busy(null);return null}
    const msg=t.text?add(c.id,m.name,label?`【${label}】\n${t.text}`:t.text,false):null;
+   if(t.why)note(c.id,`${m.name}: ${t.why} (رد بموديل بديل: ${t.model})`,true);
+   if(msg){msg.model=t.model;if(t.why)msg.why=t.why;save()}
    const sent=t.files.map(f=>add(c.id,m.name,'',false,undefined,f));
    return msg||sent[0];
   }catch(e){
@@ -571,7 +622,7 @@ const run=(c,who,rounds,follow)=>session(async ctl=>{
 async function takeInput(c){
  const text=$('text').value.trim(),data=pending,file=pendingFile;
  if(!text&&!data&&!file)return null;
- $('text').value='';setPending();errors[c.id]=[];
+ $('text').value='';setPending();
  let img;
  if(data){img=uid();mem.set(img,data);await idb('readwrite',s=>s.put(data,img))}
  const m=add(c.id,'انت',text,true,img,file||undefined);
@@ -619,7 +670,7 @@ function merge(a,b){
  const msgs={};
  for(const k of new Set([...Object.keys(a.msgs),...Object.keys(b.msgs||{})])){
   const local=new Map((a.msgs[k]||[]).map(m=>[m.id,m]));
-  const l=byId(a.msgs[k],b.msgs?.[k]).map(m=>({...m,seen:[...new Set([...(local.get(m.id)?.seen||[]),...(m.seen||[])])]})).sort((x,y)=>x.t-y.t);if(l.length)msgs[k]=l;
+  const l=byId(a.msgs[k],b.msgs?.[k]).map(m=>({...m,...local.get(m.id),seen:[...new Set([...(local.get(m.id)?.seen||[]),...(m.seen||[])])]})).sort((x,y)=>x.t-y.t);if(l.length)msgs[k]=l;
  }
  return {...a,...b,gone,msgs,contacts:byId(a.contacts,b.contacts),groups:byId(a.groups,b.groups),custom:byId(a.custom,b.custom),mem:byId(a.mem,b.mem),reminders:byId(a.reminders,b.reminders)};
 }
@@ -797,19 +848,33 @@ const GAMES=[
  ['❌⭕ إكس أو','xo'],
  ['🧩 فوازير','يلا نلعب فوازير. اسألني فزورة واحدة كل مرة ومتقولش الحل غير لما أجاوب، وعدّ النقط.'],
  ['🕵️ ٢٠ سؤال','يلا نلعب ٢٠ سؤال. اختار حاجة في سرك واكتبها لنفسك بـ [remember: ...]، وأنا هسأل أسئلة إجابتها آه أو لأ.'],
+ ['😏 بكاسة','يلا نلعب بكاسة: كل واحد بالدور يقول معلومة عجيبة، يا صح يا بكاسة (متألفة للعبة)، والباقي يخمن. متقولش الإجابة غير بعد التخمين. ابدأوا.'],
+ ['🔤 آخر حرف','يلا نلعب آخر حرف: كل واحد يقول كلمة واحدة تبدأ بآخر حرف من الكلمة اللي قبلها، ومن غير تكرار. اللي يغلط يطلع. ردكم كلمة واحدة بس. أول كلمة: قمر'],
+ ['💣 قنبلة','bomb'],
  ['📖 كمل القصة','يلا نألف قصة سوا. ابدأ بجملتين، وكل واحد يزود سطرين بالدور.'],
  ['✅ صح ولا غلط','يلا نلعب صح ولا غلط. قول معلومة واحدة وأنا أخمن، وبعدين قولي الإجابة وعدّ النقط.']
 ];
 function openGames(){
  if(!S.contacts.length){alert('ضيف أعضاء من الإعدادات الأول');return}
  const c=chat(current),first=c&&!c.group?c.members[0].id:S.contacts[0].id;
- $('gWho').textContent='';$('gWho').append(...S.contacts.map(m=>new Option(m.name,m.id,false,m.id===first)));
+ $('gWho').textContent='';$('gWho').append(...chats().map(x=>new Option((x.group?'👥 ':'')+x.name,x.id,false,x.id===(c?c.id:'p-'+first))));
  $('xo').hidden=true;$('gameDlg').showModal();
 }
+let bomb;
 for(const [label,prompt] of GAMES)$('gameList').append(el('button',{textContent:label,onclick:()=>{
  if(prompt==='xo'){$('xo').hidden=false;newXO();return}
  if(abort){alert('استنى لما يخلصوا كلام');return}
- $('gameDlg').close();open('p-'+$('gWho').value);$('text').value=prompt;send();
+ const cid=$('gWho').value;$('gameDlg').close();open(cid);
+ let text=prompt;
+ if(prompt==='bomb'){
+  const cat=['حيوانات','أكلات','بلاد','ألعاب فيديو','حاجات في المطبخ'][Math.floor(Math.random()*5)];
+  text=`يلا نلعب قنبلة 💣 الفئة: ${cat}. كل واحد يقول حاجة واحدة من الفئة من غير تكرار ويرمي القنبلة للي بعده بسرعة. ردكم كلمة أو اتنين. أنا هبدأ لما أكتب.`;
+  clearTimeout(bomb);bomb=setTimeout(()=>{
+   const loser=typing?.chat===cid?typing.name:'انت';stop();
+   if(chat(cid))add(cid,'الحكم 💣',`💥 بوم! القنبلة فرقعت، واللي كان عليه الدور: ${loser}`,false);
+  },40000+Math.random()*50000);
+ }
+ $('text').value=text;send();
 }}));
 let board=[],over=false,thinking=false,round=0;
 const winner=b=>[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].map(([x,y,z])=>b[x]&&b[x]===b[y]&&b[x]===b[z]?b[x]:'').find(Boolean)||'';
@@ -824,7 +889,7 @@ function finish(name){
 }
 async function moveXO(i){
  if(over||thinking||board[i])return;
- const m=contact($('gWho').value),mine=round;board[i]='X';if(finish(m.name))return;
+ const m=chat($('gWho').value).members[0],mine=round;board[i]='X';if(finish(m.name))return;
  thinking=true;drawXO(m.name+' بيفكر...');
  const free=board.map((v,i)=>v?0:i+1).filter(Boolean);let n,talk='';
  try{
@@ -840,12 +905,16 @@ $('xoAgain').onclick=newXO;
 $('gWho').onchange=()=>{if(!$('xo').hidden)newXO()};
 $('gamesBtn').onclick=$('gamesTop').onclick=openGames;
 $('helpBtn').onclick=()=>$('helpDlg').showModal();
+$('errBtn').onclick=$('headErr').onclick=openErrors;
+$('errClear').onclick=()=>{errlog=[];ls.set('errors',errlog);errBadge();$('errDlg').close()};
+$('headMem').onclick=()=>$('memBtn').click();
+errBadge();
 
 /* ---------- الأزرار ---------- */
 function forget(cid){
  const list=S.msgs[cid]||[];
  if(synced){const files=list.filter(m=>m.img).map(m=>path(m.img));if(files.length)sb.storage.from('chat-images').remove(files)}
- S.gone.push(...list.map(m=>m.id));delete S.msgs[cid];delete errors[cid];
+ S.gone.push(...list.map(m=>m.id));delete S.msgs[cid];
 }
 const stop=()=>{abort?.abort();abort=null;busy(null)};
 function setPending(data,file){
@@ -892,7 +961,7 @@ $('groupPhoto').onclick=()=>{const g=S.groups.find(g=>g.id===current);if(g)choos
 
 /* ---------- الذاكرة ---------- */
 function renderMem(){
- const by=$('mBy').value,q=$('mSearch').value.trim().toLowerCase(),name=id=>contact(id)?.name||'عضو محذوف';
+ const by=$('mBy').value,q=$('mSearch').value.trim().toLowerCase(),name=id=>id==='all'?'للكل':contact(id)?.name||'عضو محذوف';
  const items=S.mem.filter(x=>!by||x.by===by).map(x=>({...x,who:name(x.by),isMem:true}));
  if($('mMsgs').checked)for(const x of Object.values(S.msgs).flat())if(!x.me&&x.text&&(!by||x.who===contact(by)?.name))items.push({id:x.id,who:x.who,text:x.text,t:x.t});
  const list=$('mList');list.textContent='';
@@ -909,9 +978,9 @@ function renderMem(){
  if(!S.reminders.length)r.append(el('p',{textContent:'مفيش منبهات'}));
  for(const x of [...S.reminders].sort((a,b)=>a.at-b.at))r.append(el('div',{className:'card'},el('p',{textContent:`${x.who}: ${x.text} (${new Date(x.at).toLocaleString('ar-EG')})`}),el('button',{textContent:'الغيه',onclick:()=>{S.gone.push(x.id);S.reminders=S.reminders.filter(y=>y!==x);save();renderMem()}})));
 }
-$('memBtn').onclick=()=>{$('mBy').textContent='';$('mBy').append(new Option('كل الأعضاء',''),...S.contacts.map(c=>new Option(c.name,c.id)));$('mSearch').value='';renderMem();$('memDlg').showModal()};
+$('memBtn').onclick=()=>{$('mBy').textContent='';$('mBy').append(new Option('كل الأعضاء',''),new Option('📌 للكل','all'),...S.contacts.map(c=>new Option(c.name,c.id)));$('mSearch').value='';renderMem();$('memDlg').showModal()};
 $('mSearch').oninput=$('mBy').onchange=$('mMsgs').onchange=renderMem;
-$('mAdd').onclick=()=>{if(!$('mBy').value){alert('اختار عضو من القايمة الأول');return}remember($('mBy').value,$('mNew').value);$('mNew').value='';renderMem()};
+$('mAdd').onclick=()=>{remember($('mBy').value||'all',$('mNew').value);$('mNew').value='';renderMem()};
 
 /* ---------- المنبهات ---------- */
 function ring(){
