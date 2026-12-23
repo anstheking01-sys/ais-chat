@@ -167,6 +167,89 @@ details.sec[open]>:not(summary){animation:rise .35s var(--spring)}
 @media(max-width:720px){aside{width:100%}main{display:none}body.open aside{display:none}body.open main{display:flex;animation:swipe .4s var(--spring)}#back{display:flex}}
 @keyframes swipe{from{transform:translateX(-60px);opacity:0}}
 @media(max-width:500px){header{gap:3px;padding:8px 6px}header .tool{min-width:42px;padding:4px 2px}#headAv{display:none}.tool{min-width:52px;padding:4px}}
+/* ===== التوزيع الجديد ===== */
+/* القايمة: كروت بدل صفوف، وزرار دايري بيفتح كل حاجة */
+aside{position:relative}
+aside header{justify-content:center;text-align:center}
+#list{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start;padding:14px 14px 110px}
+.item{flex-direction:column;margin:0;text-align:center;padding:18px 8px 12px;border-radius:30px;min-width:0;position:relative}
+.item:first-child{grid-column:1/-1}
+.item .mid{width:100%}.item .av{width:68px;height:68px;font-size:32px;animation:bob 3.2s ease-in-out infinite}
+.item:nth-child(even) .av{animation-delay:-1.6s}
+.item:hover{transform:translateY(-6px) rotate(-1.5deg)}
+.item .badge{position:absolute;top:10px;left:14px}
+body.intro .item{animation:cardin .7s var(--spring) backwards}
+@keyframes cardin{from{opacity:0;transform:perspective(500px) rotateY(90deg) scale(.5)}}
+@keyframes bob{50%{transform:translateY(-6px)}}
+#fab{position:absolute;bottom:20px;left:50%;translate:-50% 0;width:72px;height:72px;border-radius:50%;font-size:34px;z-index:7;box-shadow:0 0 0 0 #ff4d8d99,0 10px 30px #000a;animation:flow 4s linear infinite,ring 2s infinite}
+@keyframes ring{70%{box-shadow:0 0 0 18px #ff4d8d00,0 10px 30px #000a}100%{box-shadow:0 0 0 0 #ff4d8d00,0 10px 30px #000a}}
+#fab i{display:block;font-style:normal;transition:transform .45s var(--spring)}body.fab #fab i{transform:rotate(225deg) scale(1.15)}
+nav{position:absolute;bottom:106px;left:14px;right:14px;z-index:7;display:none;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px;border:1px solid var(--line);border-radius:30px;background:#171233f5;box-shadow:0 20px 60px #000c}
+body.fab nav{display:grid}
+body.fab nav .tool{background:var(--glass);border-radius:22px;padding:13px 4px;animation:burst .5s var(--spring) backwards}
+nav .tool:nth-child(2){animation-delay:.04s!important}nav .tool:nth-child(3){animation-delay:.08s!important}nav .tool:nth-child(4){animation-delay:.12s!important}nav .tool:nth-child(5){animation-delay:.16s!important}nav .tool:nth-child(6){animation-delay:.2s!important}
+@keyframes burst{from{opacity:0;transform:translateY(60px) scale(.2) rotate(-25deg)}}
+nav .tool i{font-size:30px}
+/* الشات: الرجوع شمال، الأوامر شريط تحت الاسم، ابعت يمين */
+main header{justify-content:flex-start}
+main header #back{order:5}main header .title{text-align:right}
+#headAv:not([hidden]){display:grid!important;cursor:pointer;width:52px;height:52px;animation:pop .5s var(--spring)}
+#actions{display:flex;gap:8px;overflow-x:auto;padding:9px 12px;flex:none;scrollbar-width:none}
+#actions .tool{flex-direction:row;gap:6px;background:var(--glass);border:1px solid var(--line);border-radius:30px;padding:5px 14px;min-width:0;animation:slide .5s var(--spring) backwards}
+#actions .tool i{font-size:18px}#actions .tool span{font-size:13px;color:var(--text)}
+#actions .tool:nth-child(2){animation-delay:.05s}#actions .tool:nth-child(3){animation-delay:.1s}#actions .tool:nth-child(4){animation-delay:.15s}#actions .tool:nth-child(5){animation-delay:.2s}
+#chips{padding-top:0;scrollbar-width:none}
+#menu{top:132px;left:auto;right:12px;transform-origin:top right}
+footer{flex-direction:row-reverse;margin:8px 10px 12px;border:1px solid var(--line);border-radius:36px;padding:7px;background:#171233e6;align-items:center}
+footer textarea{background:transparent;border-color:transparent}
+footer .tool{min-width:54px;border-radius:50%}footer .tool span{display:none}
+footer #send,footer #stop{width:54px;height:54px}footer .tool i{font-size:25px}
+footer #attach{background:var(--glass);width:48px;height:48px;min-width:48px}
+.launch i{animation:launch .7s ease-in}@keyframes launch{40%{transform:translate(30px,-40px) scale(1.5)}41%{opacity:0}60%{transform:translate(-20px,20px);opacity:0}}
+/* الألعاب: التنقل تحت، واللعيبة في دايرة */
+#arcade>header{order:9;border-top:1px solid var(--line);border-bottom:0;justify-content:center;gap:30px;min-height:64px}
+#arcade>header .title{order:2;flex:none}#arcade>header #gHome{order:1}#arcade>header #gClose{order:3}
+#gPlayers{display:block;position:relative;width:min(340px,94vw);height:clamp(170px,30vh,250px);margin:6px auto 0;padding:0;flex:none}
+#gPlayers:empty{display:none}
+#gPlayers::before{content:'';position:absolute;inset:14% 16%;border-radius:50%;border:3px dashed #ffffff38;background:radial-gradient(circle,#8b5cf655,transparent 70%);animation:turnt 18s linear infinite}
+@keyframes turnt{to{transform:rotate(360deg)}}
+#gPlayers .pl{position:absolute;translate:-50% -50%;opacity:.75}#gPlayers .pl.now{opacity:1}#gPlayers .pl.out{opacity:.25}
+#gPlayers .pl .av{width:44px;height:44px;font-size:21px}#gPlayers .pl small{background:#0008;border-radius:10px;padding:0 7px}
+/* الاختيارات */
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:12px}
+.pick{display:flex!important;flex-direction:column;align-items:center;gap:6px;cursor:pointer;background:var(--glass);border:2px solid var(--line);border-radius:26px;padding:14px 6px;margin:0;transition:.3s var(--spring);position:relative;animation:pop .45s var(--spring) backwards}
+.pick input{position:absolute;opacity:0;pointer-events:none}
+.pick:hover{transform:translateY(-5px)}
+.pick:has(input:checked){border-color:var(--green);background:#2ff5c022;transform:scale(1.07);box-shadow:0 0 26px #2ff5c055}
+.pick:has(input:checked)::after{content:'✓';position:absolute;top:6px;left:9px;background:var(--green);color:#052b20;width:22px;height:22px;border-radius:50%;font-weight:900;line-height:22px;animation:pop .4s var(--spring)}
+.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;max-height:34vh;overflow-y:auto;padding:6px}
+.options button{border-radius:22px;border:2px solid var(--line);background:linear-gradient(145deg,#3a2a7a,#261f4c)}
+.options button:hover{border-color:var(--cyan)}
+/* كارت نص الشاشة */
+#spot{cursor:default}
+#spot .next{font-size:21px;font-weight:900;padding:13px 54px;border-radius:40px;animation:flow 3s linear infinite,ring 1.6s infinite}
+/* الإيموجي والصور */
+.emojis{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-height:190px;overflow-y:auto}
+#actReacts button{font-size:22px;padding:5px 0;animation:none}
+.fly{position:fixed;z-index:60;font-size:34px;pointer-events:none;animation:flyup 1.3s ease-out forwards}
+@keyframes flyup{to{transform:translate(var(--x),-220px) scale(2) rotate(30deg);opacity:0}}
+.svgfile{background:#fff;max-height:240px}
+/* نوافذ من تحت في الموبايل */
+@media(max-width:720px){dialog{margin:auto auto 0;width:100%;max-width:100%;border-radius:34px 34px 0 0}dialog[open]{animation:sheet .45s var(--spring)}}
+@keyframes sheet{from{transform:translateY(100%)}}
+/* الكمبيوتر */
+@media(min-width:721px){
+ aside{width:460px;padding-right:92px}
+ nav,body.fab nav{display:flex;flex-direction:column;justify-content:center;top:0;bottom:0;right:0;left:auto;width:92px;border-radius:0;border-width:0 0 0 1px;padding:8px;box-shadow:none}
+ #fab{display:none}#list{padding-bottom:20px}
+}
+/* سكرول الكمبيوتر بس */
+@media(hover:hover) and (pointer:fine){
+ ::-webkit-scrollbar{width:12px;height:8px}
+ ::-webkit-scrollbar-track{background:#ffffff08;border-radius:20px}
+ ::-webkit-scrollbar-thumb{background:linear-gradient(var(--pink),var(--violet),var(--cyan));border-radius:20px;border:3px solid #120f27;min-height:50px}
+ ::-webkit-scrollbar-thumb:hover{border-width:1px}
+}
 </style>
 </head>
 <body>
@@ -214,6 +297,7 @@ details.sec[open]>:not(summary){animation:rise .35s var(--spring)}
  <div id="gPlayers"></div><div id="gStatus"></div><div id="gStage"></div><div id="gPanel"></div>
 </div>
 <div id="spot" hidden></div>
+<dialog id="profDlg"><div id="profBody" style="text-align:center"></div><div class="row"><button class="close">تمام</button></div></dialog>
 <div id="toast" hidden>⚠️ حصل خطأ، هتلاقيه في "الأخطاء"</div>
 <dialog id="errDlg"><h3>⚠️ الأخطاء</h3><div id="errList"></div><div class="row"><button id="errClear">امسحهم</button><button class="primary close">تمام</button></div></dialog>
 <dialog id="actDlg"><pre id="actInfo"></pre><div class="row" id="actReacts"></div><div id="actList"></div><div class="row"><button class="close">إلغاء</button></div></dialog>
@@ -351,7 +435,7 @@ const SECRET=`انت "{name}"، وشغال بموديل {model} من خلال {p
 في المجموعة بتتكلم مع المستخدم ومع AI تانيين. في الشات الخاص بتتكلم مع المستخدم لوحده، ومحدش تاني بيشوف الشات ده.
 رد بلغة المستخدم، باسمك انت بس، ومتكتبش كلام بلسان حد تاني ومتبدأش ردك باسمك.
 متدعيش إنك موديل أو شركة غير اللي انت فعلاً.`;
-const EMOJI=['👍','❤️','😂','😮','😢','🔥'];
+const EMOJI='👍 👎 ❤️ 😂 🤣 😅 😊 😍 🥰 😘 😎 🤩 🥳 😜 🤪 🤔 🤨 😐 🙄 😏 😴 😮 😱 🥺 😢 😭 😡 🤯 🤝 👏 🙌 🙏 💪 👀 🫡 🤡 💀 👻 🤖 🧠 💯 🔥 ✨ 🎉 💔 💜 ✅ ❌ ⚡ 🚀 🌚 🌝 🐸 🦊 🐐 🍕 ☕ 🏆 🎮 👑'.split(' ');
 
 const $=id=>document.getElementById(id);
 const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
@@ -386,7 +470,7 @@ const hue=n=>[...n].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7)%360;
 const look=name=>{const c=S.contacts.find(c=>c.name===name),x=c&&persona(c);return {photo:c?.photo,icon:c?.icon||x?.icon||name.slice(0,1),color:c?.color||x?.color||`hsl(${hue(name)} 55% 45%)`}};
 function paint(node,c){
  const g=c.group&&S.groups.find(x=>x.id===c.id),l=c.group?{photo:g?.photo,icon:'👥',color:'linear-gradient(135deg,#21d19f,#5b7cfa)'}:look(c.name);
- node.textContent=l.photo?'':l.icon;node.style.background=l.color;node.style.backgroundImage=l.photo?`url(${l.photo})`:(c.group?l.color:'');
+ node.textContent=l.photo?'':l.icon;node.style.background=l.color;node.style.backgroundImage=l.photo?`url("${l.photo}")`:(c.group?l.color:'');
  return node;
 }
 const contact=id=>S.contacts.find(c=>c.id===id);
@@ -463,8 +547,9 @@ function markRead(id){
  C.read[id]=Math.max(Date.now(),list.at(-1)?.t||0);saveC();if(changed)save();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&current){markRead(current);render()}});
-function open(id){flash('opening',600);sfx('open');current=id;markRead(id);target='all';document.body.classList.add('open');render()}
-function react(m,who,emoji){m.reacts??={};if(m.reacts[who]===emoji)delete m.reacts[who];else m.reacts[who]=emoji;save()}
+function open(id){flash('opening',600);sfx('open');current=id;markRead(id);target='all';document.body.classList.add('open');render();bottomChat()}
+function fly(e){for(let i=0;i<9;i++){const d=el('span',{className:'fly',textContent:e});d.style.cssText=`left:${15+Math.random()*70}vw;top:${55+Math.random()*30}vh;--x:${Math.random()*120-60}px;animation-delay:${Math.random()*.3}s`;document.body.append(d);setTimeout(()=>d.remove(),1800)}}
+function react(m,who,emoji){if(who==='انت'&&m.reacts?.[who]!==emoji)fly(emoji);m.reacts??={};if(m.reacts[who]===emoji)delete m.reacts[who];else m.reacts[who]=emoji;save()}
 function hold(node,fn){
  let timer,x,y;const cancel=()=>clearTimeout(timer);
  node.onpointerdown=e=>{if(e.button)return;x=e.clientX;y=e.clientY;timer=setTimeout(fn,500)};
@@ -477,6 +562,7 @@ function bubble(m){
  box.dataset.id=m.id;hold(box,()=>openActions(m));
  box.append(el('b',{textContent:(m.pin?'📌 ':'')+(m.me?'انت':m.who),style:'color:'+(m.me?'#a8f0d8':`hsl(${hue(m.who)} 80% 72%)`)}));
  if(m.img){const img=el('img',{alt:'صورة'});getImg(m.img).then(v=>v?img.src=v:img.alt='الصورة مش موجودة على الجهاز ده');box.append(img)}
+ if(m.file&&/\.svg$/i.test(m.file.name)){const u=svgUrl(m.file.text);if(u)box.append(el('img',{src:u,className:'svgfile',alt:m.file.name}))}
  if(m.file)box.append(el('button',{className:'file',onclick:e=>{e.stopPropagation();download(m.file)}},m.file.sent?'📄':'⬇️',el('span',{textContent:m.file.name})));
  if(m.text)box.append(el('p',{textContent:m.text}));
  box.append(el('span',{className:'meta',textContent:new Date(m.t).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})+' · '+(m.seen?.length?'✓✓ seen: '+m.seen.join('، '):'✓ لسه محدش شافها')}));
@@ -488,7 +574,7 @@ function openActions(m){
  const cid=current,d=$('actDlg'),done=()=>{save();d.close();render()};
  const btn=(label,fn)=>el('button',{textContent:label,onclick:fn});
  $('actInfo').textContent=(m.me?'رسالتك':`${m.who}\nالموديل: ${m.model||'مش متسجل'}\n${m.why?'المشكلة اللي حصلت: '+m.why:'مفيش مشاكل في الرد ده'}`);
- $('actReacts').textContent='';$('actReacts').append(...EMOJI.map(e=>btn(e,()=>{react(m,'انت',e);done()})));
+ $('actReacts').className='emojis';$('actReacts').textContent='';$('actReacts').append(...EMOJI.map(e=>btn(e,()=>{react(m,'انت',e);done()})));
  $('actList').textContent='';
  $('actList').append(
   btn(m.pin?'📌 شيل التثبيت':'📌 ثبّت',()=>{m.pin=!m.pin;done()}),
@@ -503,7 +589,7 @@ function openActions(m){
 function renderChat(keep){
  const c=chat(current),box=$('msgs'),chips=$('chips'),top=box.scrollTop,atEnd=box.scrollHeight-top-box.clientHeight<80;
  box.textContent='';chips.textContent='';$('pins').hidden=true;
- for(const id of ['headAv','more','composer'])$(id).hidden=!c;
+ for(const id of ['headAv','more','composer'])$(id).hidden=!c;if($('actions'))$('actions').hidden=!c;
  $('council').hidden=!c?.group||!!abort;$('headMem').hidden=!c;$('go').hidden=$('delGroup').hidden=$('groupPhoto').hidden=!c?.group;
  $('send').hidden=!!abort;$('stop').hidden=!abort;
  $('title').textContent=c?c.name:'';
@@ -526,7 +612,7 @@ function renderChat(keep){
 function add(cid,who,text,me,img,file){
  const m={id:uid(),who,text,me,t:Date.now(),seen:[],...(img&&{img}),...(file&&{file})};
  if(!me&&current===cid&&!document.hidden)m.seen.push('انت');
- (S.msgs[cid]??=[]).push(m);fresh=m.id;save();beep(me);renderList();if(current===cid)renderChat();return m;
+ (S.msgs[cid]??=[]).push(m);fresh=m.id;save();beep(me);renderList();if(current===cid){renderChat();if(me)bottomChat()}return m;
 }
 function note(cid,text,quiet){
  errlog.unshift({t:Date.now(),where:chat(cid)?.name||'',text});errlog=errlog.slice(0,60);ls.set('errors',errlog);errBadge();
@@ -575,7 +661,10 @@ async function describe(msg,image,signal){
 const stamp=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
 const memories=id=>S.mem.filter(x=>x.by===id||x.by==='all');
 function remember(id,text){text=text.trim();if(text&&!memories(id).some(x=>x.text===text)){S.mem.push({id:uid(),by:id,text,t:Date.now()});save()}}
+const svgUrl=t=>{let x=t?.match(/<svg[\s\S]*<\/svg>/i)?.[0];if(!x||x.length>20000)return;if(!x.includes('xmlns='))x=x.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x)};
 const TOOLS=`
+- [avatar-svg]<svg viewBox="0 0 100 100">...</svg>[/avatar-svg] ترسم صورتك الشخصية بنفسك.
+- ممكن تبعت رسمة [file:name.svg] أو ملف [file:name.pdf] (اكتب جواه نص عادي والتطبيق يحوله PDF).
 أدوات اختيارية، اكتب السطر بالشكل ده بالظبط والتطبيق هينفذه:
 - [remember: معلومة] لو عاوز تفتكر حاجة بعدين. متحفظش باسوردات ولا مفاتيح ولا معلومات خاصة حساسة.
 - [react:إيموجي] تحط أي إيموجي تختاره على آخر رسالة قبلك. بمزاجك، مش لازم.
@@ -585,6 +674,7 @@ const TOOLS=`
 function tools(m,c,src,t){
  const files=[],find=id=>(S.msgs[c.id]||[]).find(x=>x.id===id);
  t=t.replace(/\[file:\s*([^\]\n]{1,60})\]\n?([\s\S]*?)\[\/file\]/g,(a,name,text)=>{files.push({name:name.trim().replace(/[\\/:*?"<>|]/g,'_'),text});return ''});
+ t=t.replace(/\[avatar-svg\]([\s\S]*?)\[\/avatar-svg\]/g,(a,x)=>{const u=svgUrl(x);if(u){m.photo=u;save()}return ''});
  t=t.replace(/\[remember:\s*([^\]]{1,300})\]/g,(a,x)=>{remember(m.id,x);return ''});
  t=t.replace(/\[remind:\s*(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d)\s*\|\s*([^\]]{1,200})\]/g,(a,d,h,x)=>{
   const at=new Date(d+'T'+h).getTime();
@@ -680,7 +770,7 @@ async function takeInput(c){
  $('text').value='';setPending();
  let img;
  if(data){img=uid();mem.set(img,data);await idb('readwrite',s=>s.put(data,img))}
- const m=add(c.id,'انت',text,true,img,file||undefined);
+ const m=add(c.id,'انت',text,true,img,file||undefined);$('send').classList.add('launch');setTimeout(()=>$('send').classList.remove('launch'),800);
  if(img)upload(img);
  return m;
 }
@@ -905,20 +995,17 @@ const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const stage=()=>$('gStage'),panel=()=>$('gPanel');
 let spotDone=null;
-const readTime=t=>Math.min(11000,Math.max(3500,t.length*75));
-// كارت في نص الشاشة. a بيكلم b، ومعاه كلام. دوسة بتعدي
-function spot({a,b,title,text,ms,sound='turn'}){
+// كارت في نص الشاشة، مبيتقفلش غير بزرار "التالي"
+function spot({a,b,title,text,sound='turn'}){
  return new Promise(done=>{
   spotDone?.();const box=$('spot'),person=n=>el('div',{},face(n),el('span',{textContent:n}));
   box.textContent='';
   if(a)box.append(el('div',{className:'duo'},person(a),...(b?[el('div',{className:'arrow',textContent:'⬅'}),person(b)]:[])));
   if(title)box.append(el('h2',{textContent:title}));
   if(text)box.append(el('div',{className:'say',textContent:text,dir:'auto'}));
-  const time=ms||readTime(text||title||''),bar=el('div',{className:'timebar'});bar.style.animationDuration=time+'ms';
-  box.append(bar,el('div',{className:'hint',textContent:'دوس علشان تعدي'}));
-  box.hidden=false;sfx(sound);
-  const end=()=>{clearTimeout(timer);if(spotDone!==end)return;spotDone=null;box.hidden=true;box.onclick=null;done()};
-  const timer=setTimeout(end,time),born=Date.now();spotDone=end;box.onclick=()=>{if(Date.now()-born>600)end()};
+  const end=()=>{if(spotDone!==end)return;spotDone=null;box.hidden=true;done()};
+  box.append(btn('التالي ⬅',end,'primary next'));
+  spotDone=end;box.hidden=false;sfx(sound);
  });
 }
 function screen(title){
@@ -936,14 +1023,18 @@ function say(who,text,cls=''){
   const first=who.split(' ← ')[0];
   d=el('div',{className:'gline '+cls},face(first),el('div',{className:'gmsg '+cls,dir:'auto'},el('b',{textContent:who}),el('span',{textContent:text})));
  }else d=el('div',{className:'gmsg '+cls,dir:'auto',textContent:text});
- stage().append(d);d.scrollIntoView({block:'end',behavior:'smooth'});return d;
+ stage().append(d);return d;
 }
-function players(ps){$('gPlayers').textContent='';$('gPlayers').append(...ps.map(p=>{const d=el('div',{className:'pl'},face(p.name),el('small',{textContent:p.name}));d.dataset.name=p.name;return d}))}
+function players(ps){
+ $('gPlayers').textContent='';
+ // انت تحت، وأول لاعب على شمالك وآخر واحد على يمينك
+ $('gPlayers').append(...ps.map((p,i)=>{const d=el('div',{className:'pl'},face(p.name),el('small',{textContent:p.name})),a=Math.PI/2+i*2*Math.PI/ps.length;d.dataset.name=p.name;d.style.left=50+37*Math.cos(a)+'%';d.style.top=50+34*Math.sin(a)+'%';return d}));
+}
 function party(){
  for(let i=0;i<36;i++){const d=el('i',{className:'conf',textContent:rnd(['🎉','✨','⭐','🎊','💜'])});d.style.left=Math.random()*100+'vw';d.style.animationDelay=Math.random()*.8+'s';$('arcade').append(d);setTimeout(()=>d.remove(),3500)}
 }
 const btn=(text,fn,cls='')=>el('button',{textContent:text,onclick:fn,className:cls});
-function choose(title,options){return new Promise(ok=>{panel().textContent='';panel().append(el('p',{textContent:title}),el('div',{className:'row'},...options.map(o=>btn(o,()=>{panel().textContent='';ok(o)}))))})}
+function choose(title,options){return new Promise(ok=>{panel().textContent='';panel().append(el('p',{textContent:title,className:'ask'}),el('div',{className:'options'},...options.map(o=>btn(o,()=>{panel().textContent='';ok(o)}))));bottomGame()})}
 function typeIn(title,head){return new Promise(ok=>{
  panel().textContent='';const i=el('input',{placeholder:title,autocomplete:'off'});
  const go=()=>{const v=i.value.trim();if(!v)return;waiting=null;panel().textContent='';ok(v)};
@@ -980,13 +1071,13 @@ function home(){
 function openGames(){if(!S.contacts.length){alert('ضيف أعضاء من الإعدادات الأول');return}home()}
 function setup(name,min,max,start){
  screen(name);stage().append(el('h3',{textContent:'مين هيلعب معاك؟'}));
- const boxes=S.contacts.map(m=>el('input',{type:max===1?'radio':'checkbox',name:'pl',value:m.id}));
- S.contacts.forEach((m,i)=>stage().append(el('label',{className:'gmsg'},boxes[i],' '+m.name)));
+  const boxes=S.contacts.map(m=>el('input',{type:max===1?'radio':'checkbox',name:'pl',value:m.id}));
+ stage().append(el('div',{className:'picks'},...S.contacts.map((m,i)=>{const l=el('label',{className:'pick'},boxes[i],face(m.name),el('b',{textContent:m.name}));l.style.animationDelay=i*.06+'s';return l})));
  boxes.slice(0,Math.min(max,Math.max(min,3))).forEach((b,i)=>b.checked=max>1||i===0);
  panel().append(btn('يلا بينا 🚀',()=>{
   const ps=boxes.filter(b=>b.checked).map(b=>contact(b.value));
   if(ps.length<min){alert(`اختار ${min} على الأقل`);return}
-  screen(name);start(ps);
+  screen(name);players([{name:'انت'},...ps]);start(ps);
  },'primary'));
 }
 const again=()=>{panel().textContent='';panel().append(el('div',{className:'row'},btn('🎮 لعبة تانية',home,'primary')))};
@@ -1019,6 +1110,7 @@ async function bakkasa(ai){
  const g=gid,me={id:'me',name:'انت'},ps=[me,...ai];players(ps);
  const cat=await pickCategory(g,ai);if(g!==gid)return;
  const word=rnd(WORDS[cat]),out=rnd(ps),log=[];
+ const rounds=+await choose('الأسئلة كام لفة؟',['1','2','3','4','5']);if(g!==gid)return;
  const know=p=>p===out?`انت اللي بره: متعرفش الكلمة، بس تعرف إن الفئة "${cat}". حاول متتكشفش.`:`الكلمة السرية "${word}" (الفئة ${cat}). في واحد بس ميعرفهاش. ممنوع تقول الكلمة نفسها أو حاجة تفضحها أوي.`;
  const names=ps.map(p=>p===me?'المستخدم':p.name).join('، ');
  const nm=p=>p===me?'المستخدم':p.name;
@@ -1030,7 +1122,7 @@ async function bakkasa(ai){
  async function turn(a,b,q){
   status(`${a.name} بيسأل ${b.name}`);
   const thinking=q||a===me?null:gameAI(a,prompt(a,`دورك تسأل ${nm(b)} سؤال واحد قصير عن الكلمة. اكتب السؤال بس.`));
-  await spot({a:a.name,b:b.name,title:`${a.name} بيسأل ${b.name}`,ms:3000});if(g!==gid)return;
+  await spot({a:a.name,b:b.name,title:`${a.name} بيسأل ${b.name}`});if(g!==gid)return;
   if(!q)q=a===me?await typeIn('اكتب سؤالك...',`اسأل ${b.name}`):hide(await thinking||'بتشوفها كتير؟');
   if(g!==gid)return;
   if(a!==me){await spot({a:a.name,b:b.name,title:'السؤال',text:q,sound:'recv'});if(g!==gid)return}
@@ -1041,8 +1133,8 @@ async function bakkasa(ai){
   if(b!==me){status(b.name+' بيرد');await sleep(600);await spot({a:b.name,title:`${b.name} بيرد`,text:ans,sound:'recv'});if(g!==gid)return}
   say(b.name,ans,b===me?'mine':'');log.push(`${nm(a)} سأل ${nm(b)}: ${q} | الإجابة: ${ans}`);
  }
- for(let r=1;r<=2;r++){
-  say('',`🔁 اللفة ${r}`,'sys');await spot({title:`🔁 اللفة ${r}`,ms:2000});if(g!==gid)return;
+ for(let r=1;r<=rounds;r++){
+  say('',`🔁 اللفة ${r} من ${rounds}`,'sys');await spot({title:`🔁 اللفة ${r} من ${rounds}`});if(g!==gid)return;
   for(const a of mix(ps)){await turn(a,rnd(ps.filter(p=>p!==a)));if(g!==gid)return}
  }
  say('','🎯 دلوقتي كل واحد يختار مين يسأله','sys');
@@ -1212,6 +1304,25 @@ $('errClear').onclick=()=>{errlog=[];ls.set('errors',errlog);errBadge();$('errDl
 $('headMem').onclick=()=>$('memBtn').click();
 errBadge();
 
+/* ---------- توزيع الزراير ---------- */
+{
+ const actions=el('div',{id:'actions'},$('council'),el('button',{className:'tool',id:'photoBtn'},el('i',{textContent:'🖼️'}),el('span',{textContent:'الصورة'})),$('headMem'),$('headErr'),$('more'));
+ document.querySelector('main>header').after(actions);actions.after($('chips'));
+ const fab=el('button',{id:'fab',className:'primary',ariaLabel:'القايمة'},el('i',{textContent:'➕'}));
+ document.querySelector('aside').append(fab);
+ fab.onclick=e=>{e.stopPropagation();document.body.classList.toggle('fab')};
+ document.addEventListener('click',()=>document.body.classList.remove('fab'));
+}
+// نفضل عند آخر رسالة طول ما المستخدم تحت
+function stick(box){
+ let on=true;const down=()=>{if(on)box.scrollTop=box.scrollHeight};
+ box.addEventListener('scroll',()=>{if(box.clientHeight)on=box.scrollHeight-box.scrollTop-box.clientHeight<90});
+ new MutationObserver(down).observe(box,{childList:true,subtree:true});
+ new ResizeObserver(down).observe(box);box.addEventListener('load',down,true);
+ return ()=>{on=true;down()};
+}
+const bottomChat=stick($('msgs')),bottomGame=stick($('gStage'));
+
 /* ---------- الأزرار ---------- */
 function forget(cid){
  const list=S.msgs[cid]||[];
@@ -1223,7 +1334,20 @@ function setPending(data,file){
  pending=data||null;pendingFile=file||null;$('preview').hidden=!data&&!file;$('prevImg').hidden=!data;if(data)$('prevImg').src=data;
  $('prevName').textContent=file?'📄 '+file.name:'صورة جاهزة للإرسال';$('file').value='';
 }
+function save_(blob,name){const a=el('a',{href:URL.createObjectURL(blob),download:name});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+// PDF بيترسم على canvas علشان العربي يطلع مظبوط
+async function makePdf(f){
+ const {jsPDF}=(await import('https://cdn.jsdelivr.net/npm/jspdf@2.5.2/+esm'));
+ const pdf=new jsPDF({unit:'px',format:[794,1123]}),cv=el('canvas',{width:794,height:1123}),x=cv.getContext('2d');let y,pages=0;
+ const fresh=()=>{x.fillStyle='#fff';x.fillRect(0,0,794,1123);x.fillStyle='#111';x.font='18px Cairo, Tahoma, sans-serif';y=60};
+ const flush=()=>{if(pages++)pdf.addPage([794,1123]);pdf.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,794,1123)};
+ const put=line=>{if(y>1070){flush();fresh()}const rtl=/[\u0600-\u06FF]/.test(line);x.direction=rtl?'rtl':'ltr';x.textAlign=rtl?'right':'left';x.fillText(line,rtl?744:50,y);y+=30};
+ fresh();
+ for(const para of f.text.split('\n')){let line='';for(const w of para.split(' ')){const t=line?line+' '+w:w;if(line&&x.measureText(t).width>690){put(line);line=w}else line=t}put(line)}
+ flush();save_(pdf.output('blob'),f.name);
+}
 function download(f){
+ if(!f.sent&&/\.pdf$/i.test(f.name))return makePdf(f).catch(e=>{note(current,'معرفتش أعمل PDF: '+e.message);save_(new Blob([f.text],{type:'text/plain'}),f.name+'.txt')});
  const a=el('a',{href:URL.createObjectURL(new Blob([f.text],{type:'text/plain;charset=utf-8'})),download:f.sent&&/\.pdf$/i.test(f.name)?f.name+'.txt':f.name});
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
@@ -1260,6 +1384,24 @@ $('photo').onchange=async()=>{
  $('photo').value='';
 };
 $('groupPhoto').onclick=()=>{const g=S.groups.find(g=>g.id===current);if(g)choosePhoto(g,render)};
+function profile(){
+ const c=chat(current);if(!c)return;
+ const obj=c.group?S.groups.find(g=>g.id===c.id):c.members[0],body=$('profBody');
+ const refresh=()=>{save();render();profile()};
+ body.textContent='';
+ const big=paint(el('div',{className:'av'}),c);big.style.cssText+=';width:120px;height:120px;font-size:56px;margin:auto';
+ body.append(big,el('h3',{textContent:c.name}),el('div',{className:'row'},btn('🖼️ صورة من جهازي',()=>choosePhoto(obj,profile),'primary'),btn('↩️ رجّع الأصلية',()=>{delete obj.photo;delete obj.icon;refresh()})));
+ if(!c.group){
+  const drawing=btn('🎨 خليه يرسم صورته بنفسه',async()=>{
+   drawing.textContent='بيرسم...';drawing.disabled=true;
+   const t=await gameAI(obj,'ارسم صورة شخصية مرحة وملونة تعبر عنك بكود SVG بمقاس viewBox 0 0 100 100. رد بكود <svg> بس من غير أي كلام.',40000),u=svgUrl(t);
+   if(u){obj.photo=u;refresh()}else{drawing.textContent='معرفش يرسم، جرب تاني';drawing.disabled=false}
+  });
+  body.append(el('div',{className:'row'},drawing),el('p',{textContent:'أو اختار إيموجي:'}),el('div',{className:'emojis'},...EMOJI.map(e=>btn(e,()=>{obj.icon=e;delete obj.photo;refresh()}))));
+ }
+ if(!$('profDlg').open)$('profDlg').showModal();
+}
+$('headAv').onclick=$('photoBtn').onclick=profile;
 
 /* ---------- الذاكرة ---------- */
 function renderMem(){
