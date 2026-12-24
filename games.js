@@ -60,7 +60,7 @@ async function gameAI(m,task,ms=25000){
  const signal=AbortSignal.timeout(ms);let first;
  for(const [p,model] of tries){
   if(!key(p)||!model||signal.aborted)continue;
-  try{return (await call(p,model,system,task,signal)).trim()}catch(e){first??=e}
+  try{return (await call(p,model,system,task,signal,null,false,Math.max(ms,30000))).trim()}catch(e){first??=e}
  }
  note('p-'+m.id,`لعبة، ${m.name}: ${first?.message||'مفيش مفتاح'}`,true);return null;
 }

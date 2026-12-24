@@ -286,7 +286,7 @@ function live(t){
  if(!typing)return;typing.text=t.replace(/<think>[\s\S]*?(<\/think>|$)/g,'').replace(/\[[^\]]*\]?/g,'').trim();
  const n=$('liveText');if(n)n.textContent=typing.text;else if(typing.text&&current===typing.chat)renderChat(true);
 }
-async function call(p,model,system,text,signal,image,stream){
+async function call(p,model,system,text,signal,image,stream,wait=30000){
  const claude=p==='anthropic';
  const content=!image?text:claude?[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:image.split(',')[1]}},{type:'text',text}]
   :[{type:'text',text},{type:'image_url',image_url:{url:image}}];
@@ -294,7 +294,7 @@ async function call(p,model,system,text,signal,image,stream){
  for(let n=0,max=Math.max(1,keyList(p).length);n<max;n++){
   const id=p+model+key(p);
   if(cooling[id]>Date.now()){last=new Error(who+' خطأ 429: المفتاح ده مستريح شوية');keyIdx[p]=(keyIdx[p]||0)+1;continue}
-  const slow=AbortSignal.timeout(30000),sig=signal?AbortSignal.any([signal,slow]):slow;
+  const slow=AbortSignal.timeout(wait),sig=signal?AbortSignal.any([signal,slow]):slow;
   try{
    const r=await fetch(base(p)+(claude?'/messages':'/chat/completions'),{method:'POST',signal:sig,
     headers:{'Content-Type':'application/json',...auth(p)},
@@ -311,7 +311,7 @@ async function call(p,model,system,text,signal,image,stream){
    if(!t)throw new Error(P[p].label+': رد فاضي');
    return t.replace(/<think>[\s\S]*?<\/think>/g,'').trim();
   }catch(e){
-   if(slow.aborted&&!signal?.aborted)throw new Error(who+': مردش خلال 30 ثانية');
+   if(slow.aborted&&!signal?.aborted)throw new Error(who+': مردش خلال '+wait/1000+' ثانية');
    throw e;
   }
  }
@@ -346,7 +346,7 @@ const TOOLS=`
 function tools(m,c,src,t){
  let voice=false,pic;
  t=t.replace(/\[voice\]/g,()=>{voice=true;return ''});
- t=t.replace(/\[image:\s*([^\]]{3,3000})\]/g,(a,x)=>{pic=`https://image.pollinations.ai/prompt/${encodeURIComponent(x.trim().slice(0,900))}?width=768&height=768&seed=${Math.floor(Math.random()*1e6)}`;return ''});
+ t=t.replace(/\[image:\s*([^\]]{3,3000})\]/g,(a,x)=>{pic=x.trim().slice(0,900);return ''});
  const files=[],find=id=>(S.msgs[c.id]||[]).find(x=>x.id===id);
  t=t.replace(/\[file:\s*([^\]\n]{1,60})\]\n?([\s\S]*?)\[\/file\]/g,(a,name,text)=>{files.push({name:name.trim().replace(/[\\/:*?"<>|]/g,'_'),text});return ''});
  t=t.replace(/\[avatar-svg\]([\s\S]*?)\[\/avatar-svg\]/g,(a,x)=>{const u=svgUrl(x);if(u){m.photo=u;save()}return ''});
@@ -406,7 +406,7 @@ async function ask(m,c,job,signal){
    src.forEach(x=>seen(c.id,x.id,m.name));
    const out=tools(m,c,src,t);
    if(job?.canSkip&&(out.text.includes('[skip]')||!out.text&&!out.files.length))return {text:'',files:[],skip:true};
-   if(!out.text&&!out.files.length)out.text=out.pic?'اتفضل الصورة 🎨':'👍';
+   if(!out.text&&!out.files.length)out.text=out.pic?'ثانية وأبعتلك الصورة 🎨':'👍';
    out.model=model;if(model!==m.model)out.why=first?.message||'الموديل الأساسي مكانش متاح';
    return out;
   }catch(e){if(e.name==='AbortError')throw e;first??=e}
@@ -422,7 +422,7 @@ async function speak(m,c,ctl,job,label){
    typing=null;if(t.skip){busy(null);return null}
    const msg=t.text?add(c.id,m.name,label?`【${label}】\n${t.text}`:t.text,false):null;
    if(t.why)note(c.id,`${m.name}: ${t.why} (رد بموديل بديل: ${t.model})`,true);
-   if(msg){msg.model=t.model;if(t.why)msg.why=t.why;if(t.pic)msg.pic=t.pic;if(t.voice)msg.say=true;save();if(current===c.id){renderChat();if(t.voice&&[...S.msgs[c.id]].reverse().find(x=>x.me)?.voice)speakOut(msg)}}
+   if(msg){msg.model=t.model;if(t.why)msg.why=t.why;if(t.pic)drawImage(msg,t.pic);if(t.voice)msg.say=true;save();if(current===c.id){renderChat();if(t.voice&&[...S.msgs[c.id]].reverse().find(x=>x.me)?.voice)speakOut(msg)}}
    const sent=t.files.map(f=>add(c.id,m.name,'',false,undefined,f));
    return msg||sent[0];
   }catch(e){

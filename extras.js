@@ -3,8 +3,9 @@ const info=(title,...nodes)=>{$('infoTitle').textContent=title;$('infoBody').tex
 const button=(t,f,c='')=>el('button',{textContent:t,onclick:f,className:c});
 
 /* ===== 1-4: المفاتيح ===== */
-const PROVIDER_NAME=p=>p==='pollinations'?'Pollinations (صور)':P[p].label;
-const detect=k=>/^(AIza|AQ\.)/.test(k)?'gemini':/^gsk_/.test(k)?'groq':/^sk-or-/.test(k)?'openrouter':/^sk-ant-/.test(k)?'anthropic':/^pk_/.test(k)?'pollinations':'';
+C.keyring=C.keyring.filter(x=>x.p!=='pollinations');saveC();
+const PROVIDER_NAME=p=>P[p].label;
+const detect=k=>/^(AIza|AQ\.)/.test(k)?'gemini':/^gsk_/.test(k)?'groq':/^sk-or-/.test(k)?'openrouter':/^sk-ant-/.test(k)?'anthropic':'';
 const saveKeys=()=>{for(const p in keyIdx)keyIdx[p]=0;saveC()};
 function renderKeys(){
  const box=$('keys');box.textContent='';
@@ -20,7 +21,6 @@ function renderKeys(){
  if(!C.keyring.length)box.append(el('p',{textContent:'لسه مفيش مفاتيح. دوس ➕'}));
 }
 async function testKey(x,state){
- if(x.p==='pollinations'){x.st='✅ متسجل';state.textContent=x.st;saveC();return}
  state.textContent='بيختبر...';const list=keyList(x.p);keyIdx[x.p]=list.indexOf(x.key);
  try{await loadProvider(x.p);x.st='✅ شغال'}catch(e){x.st=/429/.test(e.message)?'😴 الحصة خلصت':'❌ '+e.message.slice(0,90)}
  state.textContent=x.st;saveC();renderContacts();render();
@@ -28,18 +28,17 @@ async function testKey(x,state){
 function addKey(){
  const input=el('input',{type:'password',placeholder:'الزق المفتاح هنا',dir:'ltr',autocomplete:'off'});
  const name=el('input',{placeholder:'اسم (اختياري)'}),found=el('p');
- const sel=el('select',{},new Option('اختار الخدمة',''),...[...Object.keys(P),'pollinations'].map(p=>new Option(PROVIDER_NAME(p),p)));
- input.oninput=()=>{const k=input.value.trim(),p=detect(k);sel.value=p;found.textContent=/^sk_/.test(k)?'⛔ ده مفتاح سري. هات مفتاح Pollinations اللي بيبدأ بـ pk_':p?'✅ عرفته: '+PROVIDER_NAME(p):k?'مش عارفه، اختار الخدمة':''};
+ const sel=el('select',{},new Option('اختار الخدمة',''),...[...Object.keys(P)].map(p=>new Option(PROVIDER_NAME(p),p)));
+ input.oninput=()=>{const k=input.value.trim(),p=detect(k);sel.value=p;found.textContent=/^(sk|pk)_/.test(k)?'⛔ ده مفتاح Pollinations. الصور دلوقتي مش محتاجة مفتاح':p?'✅ عرفته: '+PROVIDER_NAME(p):k?'مش عارفه، اختار الخدمة':''};
  info('➕ مفتاح جديد',input,found,sel,name,el('div',{className:'row'},button('ضيفه',()=>{
   const k=input.value.replace(/[\s"'\u200e\u200f]/g,''),p=sel.value;
   if(!k||!p){found.textContent='الزق المفتاح واختار الخدمة';return}
-  if(/^sk_/.test(k)){found.textContent='⛔ المفتاح السري مينفعش يتحط في المتصفح';return}
+  if(/^(sk|pk)_/.test(k)){found.textContent='⛔ مش محتاج المفتاح ده، الصور بقت من غير مفتاح';return}
   if(C.keyring.some(x=>x.key===k)){found.textContent='المفتاح ده متضاف قبل كده';return}
   const x={p,key:k,name:name.value};C.keyring.push(x);saveKeys();$('infoDlg').close();renderKeys();testKey(x,el('span')).then(renderKeys);
  },'primary')));
 }
 $('addKey').onclick=addKey;
-const picUrl=u=>{const k=keyList('pollinations')[0],m=u.match(/\/prompt\/([^?]+)/);return k&&m?`https://gen.pollinations.ai/image/${m[1]}?model=flux&key=${encodeURIComponent(k)}`:u};
 
 /* ===== 5: النقط ===== */
 function score(name){S.scores??={};S.scores[name]=(S.scores[name]||0)+1;save()}
@@ -57,7 +56,8 @@ const bubble0=bubble;
 bubble=function(m){
  const box=bubble0(m);
  if(m.reply)box.prepend(el('div',{className:'quote',textContent:`${m.reply.who}: ${m.reply.text}`,onclick:()=>$('msgs').querySelector(`[data-id="${m.reply.id}"]`)?.scrollIntoView({block:'center'})}));
- const pic=box.querySelector('img[alt="صورة متولدة"]');if(pic&&keyList('pollinations').length)pic.src=picUrl(m.pic);
+ if(m.art)box.querySelector('.meta').before(el('small',{className:'art',textContent:drawing.has(m.id)?m.art:m.art.startsWith('⏳')?'الرسم وقف':m.art}));
+ if(m.prompt&&!m.img&&!m.pic&&!drawing.has(m.id))box.querySelector('.meta').before(button('🔄 جرب ترسمها تاني',e=>{e.stopPropagation();drawImage(m,m.prompt)},'file'));
  let x=null,y;
  box.addEventListener('pointerdown',e=>{x=e.clientX;y=e.clientY});
  box.addEventListener('pointerup',e=>{if(x!==null&&Math.abs(e.clientX-x)>60&&Math.abs(e.clientY-y)<40){setReply(m);sfx('open')}x=null});
@@ -95,6 +95,38 @@ send=async function(){
 };
 $('send').onclick=send;
 
+/* ===== الصور: AI Horde مجاني ومن غير مفتاح (أجهزة متطوعين، فممكن ياخد وقت) ===== */
+const drawing=new Set(),HORDE='https://aihorde.net/api/v2/generate/';
+async function drawImage(msg,prompt){
+ const cid=Object.keys(S.msgs).find(k=>S.msgs[k].some(x=>x.id===msg.id)),id=msg.id;
+ if(!cid||drawing.has(id))return;drawing.add(id);
+ const update=fn=>{const x=S.msgs[cid]?.find(x=>x.id===id);if(x){fn(x);save();if(current===cid)renderChat()}return x};
+ const api=async(path,body)=>{
+  const r=await fetch(HORDE+path,{method:body?'POST':'GET',headers:{apikey:'0000000000',...(body&&{'Content-Type':'application/json'})},body:body&&JSON.stringify(body),signal:AbortSignal.timeout(30000)});
+  const d=await r.json();if(!r.ok)throw new Error(`خدمة الصور خطأ ${r.status}: ${d.message||''}`);return d;
+ };
+ try{
+  update(x=>{x.prompt=prompt;x.art='⏳ بيتبعت لخدمة الرسم...'});
+  const job=await api('async',{prompt,params:{width:512,height:512,steps:20,cfg_scale:7,n:1},nsfw:false,censor_nsfw:true,r2:true});
+  for(const start=Date.now();;){
+   await sleep(5000);
+   const c=await api('check/'+job.id);
+   if(c.done)break;
+   if(c.faulted||c.is_possible===false)throw new Error('مفيش جهاز فاضي يرسمها دلوقتي، جرب كمان شوية');
+   if(Date.now()-start>300000)throw new Error('الدور طويل أوي دلوقتي، جرب كمان شوية');
+   update(x=>x.art=`⏳ بيرسم... ${c.queue_position?'دورك '+c.queue_position+'، ':''}فاضل حوالي ${c.wait_time||5} ثانية`);
+  }
+  const g=(await api('status/'+job.id)).generations?.[0];
+  if(!g?.img||g.censored)throw new Error('الخدمة رفضت الصورة دي، غير الوصف');
+  // نحفظها على الجهاز لأن اللينك بيتمسح بعد شوية
+  let data;
+  try{const b=await (await fetch(g.img)).blob();data=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b)})}catch{}
+  if(data){const img=uid();mem.set(img,data);await idb('readwrite',s=>s.put(data,img));update(x=>{x.img=img;delete x.art});upload(img)}
+  else update(x=>{x.pic=g.img;delete x.art});
+ }catch(e){const why=e.message==='Failed to fetch'?'مش قادر أوصل لخدمة الصور':e.message;update(x=>x.art='❌ '+why);note(cid,why,true)}
+ finally{drawing.delete(id);if(current===cid)renderChat()}
+}
+
 /* ===== زرارين الرسم: صورة معقدة (مولد صور) أو رسمة بسيطة (الـ AI يرسمها بنفسه) ===== */
 // طلب صورة مكتوب عادي في الشات
 const wantsArt=t=>!/صورتك|صورتكم|بروفايل/.test(t)&&/(^|\s)(ارسم\S*|(اعمل|إعمل|ولد|ولّد|صمم|هات|ابعت|عاوز|عايز)\S*\s+(\S+\s+){0,2}(صور[ةه]?|رسم[ةه]))(\s|$)/.test(t);
@@ -102,23 +134,24 @@ async function makeArt(simple){
  const c=chat(current);if(!c||abort)return;
  const want=$('text').value.trim();
  if(!want){$('text').placeholder=simple?'اكتب عاوز رسمة إيه، وبعدين دوس ✏️':'اكتب عاوز صورة إيه، وبعدين دوس 🖼️';$('text').focus();return}
- const m=c.members.find(x=>want.toLowerCase().includes('@'+x.name.toLowerCase())&&key(x.provider))||c.members.find(x=>x.id===target&&key(x.provider))||c.members.find(x=>key(x.provider));
+ let m=c.members.find(x=>want.toLowerCase().includes('@'+x.name.toLowerCase())&&key(x.provider))||c.members.find(x=>x.id===target&&key(x.provider))||c.members.find(x=>key(x.provider));
  if(!m){note(c.id,'محتاج مفتاح علشان يرسموا. افتح ⚙️');return}
+ const tagged=want.includes('@')||target===m.id;
+ if(simple&&!tagged)m=c.members.find(x=>x.provider==='groq'&&key('groq'))||m;
  $('text').value='';add(c.id,'انت',(simple?'✏️ رسمة: ':'🖼️ صورة: ')+want,true);
  await session(async ctl=>{
   busy(m.name,c.id);
   if(simple){
-   const t=await gameAI(m,`ارسم بكود SVG رسمة بسيطة ولطيفة (أشكال واضحة وألوان مبهجة، viewBox 0 0 400 400) لـ: "${want}". رد بكود <svg> بس من غير أي كلام.`,45000);
+   const t=await gameAI(m,`ارسم بكود SVG رسمة بسيطة ولطيفة (أشكال واضحة وألوان مبهجة، viewBox 0 0 400 400، بحد أقصى 40 شكل) لـ: "${want}". رد بكود <svg> بس من غير أي كلام.`,60000);
    if(ctl.signal.aborted)return;
    const svg=t?.match(/<svg[\s\S]*<\/svg>/i)?.[0];
-   if(svg&&svgUrl(svg))add(c.id,m.name,'اتفضل الرسمة ✏️',false,undefined,{name:'رسمة.svg',text:svg});
+   if(svg&&svgUrl(svg)&&!new DOMParser().parseFromString(decodeURIComponent(svgUrl(svg).split(',')[1]),'image/svg+xml').querySelector('parsererror'))add(c.id,m.name,'اتفضل الرسمة ✏️',false,undefined,{name:'رسمة.svg',text:svg});
    else note(c.id,m.name+': معرفش يرسمها، جرب تاني');
   }else{
    const t=await gameAI(m,`حول الطلب ده لوصف صورة بالإنجليزي، مفصل (المكان والإضاءة والستايل والتفاصيل)، أقل من 600 حرف: "${want}". اكتب الوصف بس.`,20000);
    if(ctl.signal.aborted)return;
    const prompt=(t||want).replace(/^\s*\[image:\s*|\]\s*$/g,'').slice(0,900);
-   const msg=add(c.id,m.name,'اتفضل الصورة 🎨',false);
-   msg.pic=`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=768&height=768&seed=${Math.floor(Math.random()*1e6)}`;save();renderChat();
+   const msg=add(c.id,m.name,'طلبك: '+want,false);drawImage(msg,prompt);
   }
  });
 }
