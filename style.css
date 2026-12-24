@@ -269,3 +269,5 @@ canvas.area{display:block;margin:0 auto;max-width:100%;touch-action:none;filter:
 .dpad{direction:ltr;display:grid;grid-template-columns:repeat(3,62px);grid-template-areas:". u ." "l p r" ". d .";gap:5px;justify-content:center}
 .dpad button{height:40px;font-size:18px;touch-action:none;user-select:none}
 .dpad .u{grid-area:u}.dpad .d{grid-area:d}.dpad .l{grid-area:l}.dpad .r{grid-area:r}.dpad .p{grid-area:p}
+#drawRow{display:flex;gap:8px;justify-content:center;padding:6px 10px 0}
+#drawRow button{flex:1;max-width:210px;padding:7px 10px;font-size:13px;border-radius:20px}

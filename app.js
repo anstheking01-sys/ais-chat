@@ -346,7 +346,7 @@ const TOOLS=`
 function tools(m,c,src,t){
  let voice=false,pic;
  t=t.replace(/\[voice\]/g,()=>{voice=true;return ''});
- t=t.replace(/\[image:\s*([^\]]{3,400})\]/g,(a,x)=>{pic=`https://image.pollinations.ai/prompt/${encodeURIComponent(x.trim())}?width=768&height=768&seed=${Math.floor(Math.random()*1e6)}`;return ''});
+ t=t.replace(/\[image:\s*([^\]]{3,3000})\]/g,(a,x)=>{pic=`https://image.pollinations.ai/prompt/${encodeURIComponent(x.trim().slice(0,900))}?width=768&height=768&seed=${Math.floor(Math.random()*1e6)}`;return ''});
  const files=[],find=id=>(S.msgs[c.id]||[]).find(x=>x.id===id);
  t=t.replace(/\[file:\s*([^\]\n]{1,60})\]\n?([\s\S]*?)\[\/file\]/g,(a,name,text)=>{files.push({name:name.trim().replace(/[\\/:*?"<>|]/g,'_'),text});return ''});
  t=t.replace(/\[avatar-svg\]([\s\S]*?)\[\/avatar-svg\]/g,(a,x)=>{const u=svgUrl(x);if(u){m.photo=u;save()}return ''});

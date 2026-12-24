@@ -93,6 +93,34 @@ send=async function(){
 };
 $('send').onclick=send;
 
+/* ===== زرارين الرسم: صورة معقدة (مولد صور) أو رسمة بسيطة (الـ AI يرسمها بنفسه) ===== */
+async function makeArt(simple){
+ const c=chat(current);if(!c||abort)return;
+ const want=$('text').value.trim();
+ if(!want){$('text').placeholder=simple?'اكتب عاوز رسمة إيه، وبعدين دوس ✏️':'اكتب عاوز صورة إيه، وبعدين دوس 🖼️';$('text').focus();return}
+ const m=c.members.find(x=>x.id===target&&key(x.provider))||c.members.find(x=>key(x.provider));
+ if(!m){note(c.id,'محتاج مفتاح علشان يرسموا. افتح ⚙️');return}
+ $('text').value='';add(c.id,'انت',(simple?'✏️ رسمة: ':'🖼️ صورة: ')+want,true);
+ await session(async ctl=>{
+  busy(m.name,c.id);
+  if(simple){
+   const t=await gameAI(m,`ارسم بكود SVG رسمة بسيطة ولطيفة (أشكال واضحة وألوان مبهجة، viewBox 0 0 400 400) لـ: "${want}". رد بكود <svg> بس من غير أي كلام.`,45000);
+   if(ctl.signal.aborted)return;
+   const svg=t?.match(/<svg[\s\S]*<\/svg>/i)?.[0];
+   if(svg&&svgUrl(svg))add(c.id,m.name,'اتفضل الرسمة ✏️',false,undefined,{name:'رسمة.svg',text:svg});
+   else note(c.id,m.name+': معرفش يرسمها، جرب تاني');
+  }else{
+   const t=await gameAI(m,`حول الطلب ده لوصف صورة بالإنجليزي، مفصل (المكان والإضاءة والستايل والتفاصيل)، أقل من 600 حرف: "${want}". اكتب الوصف بس.`,20000);
+   if(ctl.signal.aborted)return;
+   const prompt=(t||want).replace(/^\s*\[image:\s*|\]\s*$/g,'').slice(0,900);
+   const msg=add(c.id,m.name,'اتفضل الصورة 🎨',false);
+   msg.pic=`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=768&height=768&seed=${Math.floor(Math.random()*1e6)}`;save();renderChat();
+  }
+ });
+}
+$('picBtn').onclick=()=>makeArt(false);
+$('sketchBtn').onclick=()=>makeArt(true);
+
 /* ===== 7 و8: بحث وملخص ===== */
 function searchAll(){
  const q=el('input',{placeholder:'دور على كلمة في كل الشاتات'}),list=el('div');
