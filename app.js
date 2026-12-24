@@ -334,7 +334,7 @@ function remember(id,text){text=text.trim();if(text&&!memories(id).some(x=>x.tex
 const svgUrl=t=>{let x=t?.match(/<svg[\s\S]*<\/svg>/i)?.[0];if(!x||x.length>20000)return;if(!x.includes('xmlns='))x=x.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x)};
 const TOOLS=`
 - [avatar-svg]<svg viewBox="0 0 100 100">...</svg>[/avatar-svg] ترسم صورتك الشخصية بنفسك.
-- [image: detailed description in English] لو المستخدم طلب صورة أو منظر، التطبيق هيولدها.
+- [image: detailed description in English] لو المستخدم طلب صورة أو منظر، التطبيق هيولدها. من غير السطر ده مفيش صورة هتظهر، فمتقولش أبداً إنك عملت صورة إلا لو كتبته. خلي الوصف أقل من 600 حرف.
 - ابدأ ردك بـ [voice] لو عاوز تبعته فويس (خصوصاً لو المستخدم بعت فويس).
 - ممكن تبعت رسمة [file:name.svg] أو ملف [file:name.pdf] (اكتب جواه نص عادي والتطبيق يحوله PDF).
 أدوات اختيارية، اكتب السطر بالشكل ده بالظبط والتطبيق هينفذه:

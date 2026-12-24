@@ -82,6 +82,8 @@ async function route(c,text){
 }
 send=async function(){
  const c=chat(current);if(!c||abort)return;
+ const asked=$('text').value.trim();
+ if(!pending&&!pendingFile&&!replyTo&&wantsArt(asked))return makeArt(/رسم[ةه]\s+بسيط/.test(asked));
  if(/منبه|فكرني|صحيني|كلمني|الساعة/.test($('text').value)&&window.Notification?.permission==='default')Notification.requestPermission();
  const reply=replyTo,m=await takeInput(c);if(!m)return;
  let who=c.members.filter(x=>m.text.toLowerCase().includes('@'+x.name.toLowerCase()));
@@ -94,11 +96,13 @@ send=async function(){
 $('send').onclick=send;
 
 /* ===== زرارين الرسم: صورة معقدة (مولد صور) أو رسمة بسيطة (الـ AI يرسمها بنفسه) ===== */
+// طلب صورة مكتوب عادي في الشات
+const wantsArt=t=>!/صورتك|صورتكم|بروفايل/.test(t)&&/(^|\s)(ارسم\S*|(اعمل|إعمل|ولد|ولّد|صمم|هات|ابعت|عاوز|عايز)\S*\s+(\S+\s+){0,2}(صور[ةه]?|رسم[ةه]))(\s|$)/.test(t);
 async function makeArt(simple){
  const c=chat(current);if(!c||abort)return;
  const want=$('text').value.trim();
  if(!want){$('text').placeholder=simple?'اكتب عاوز رسمة إيه، وبعدين دوس ✏️':'اكتب عاوز صورة إيه، وبعدين دوس 🖼️';$('text').focus();return}
- const m=c.members.find(x=>x.id===target&&key(x.provider))||c.members.find(x=>key(x.provider));
+ const m=c.members.find(x=>want.toLowerCase().includes('@'+x.name.toLowerCase())&&key(x.provider))||c.members.find(x=>x.id===target&&key(x.provider))||c.members.find(x=>key(x.provider));
  if(!m){note(c.id,'محتاج مفتاح علشان يرسموا. افتح ⚙️');return}
  $('text').value='';add(c.id,'انت',(simple?'✏️ رسمة: ':'🖼️ صورة: ')+want,true);
  await session(async ctl=>{
